@@ -8,3 +8,6 @@ module.exports = router;
 
 router.post('/', controller.create);   // TODO: add admin auth before merging
 router.put('/:id', controller.update);   // TODO: add admin auth
+router.delete('/:id', controller.remove);   // TODO: add admin auth
+router.post('/', controller.create);      // TODO: add admin auth
+router.put('/:id', controller.update);    // TODO: add admin auth

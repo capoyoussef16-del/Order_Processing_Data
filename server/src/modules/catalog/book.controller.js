@@ -41,7 +41,10 @@ exports.create = async (req, res) => {
   const b = req.body || {};
   if (!isValidBook(b))
     return res.status(400).json({ error: "Invalid or missing book fields" });
-
+  if (b.authorIds !== undefined &&
+      !(Array.isArray(b.authorIds) && b.authorIds.every(Number.isInteger))) {
+    return res.status(400).json({ error: 'authorIds must be a list of numbers' });
+  }
   try {
     res.status(201).json(await service.createBook(b));
   } catch (err) {
@@ -49,7 +52,7 @@ exports.create = async (req, res) => {
     if (err.code === "ER_DUP_ENTRY")
       return res.status(409).json({ error: "ISBN already exists" });
     if (err.code === "ER_NO_REFERENCED_ROW_2")
-      return res.status(400).json({ error: "Publisher not found" });
+      return res.status(400).json({ error: "Publisher/Author not found" });
     res.status(500).json({ error: "Could not add book" });
   }
 };
@@ -57,7 +60,10 @@ exports.create = async (req, res) => {
 exports.update = async (req, res) => {
   const b = req.body || {};
   if (!isValidBook(b)) return res.status(400).json({ error: 'Invalid or missing book fields' });
-
+  if (b.authorIds !== undefined &&
+      !(Array.isArray(b.authorIds) && b.authorIds.every(Number.isInteger))) {
+    return res.status(400).json({ error: 'authorIds must be a list of numbers' });
+  }
   try {
     const book = await service.updateBook(req.params.id, b);
     if (!book) return res.status(404).json({ error: 'Book not found' });
@@ -65,7 +71,22 @@ exports.update = async (req, res) => {
   } catch (err) {
     console.error(err.message);
     if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'ISBN already exists' });
-    if (err.code === 'ER_NO_REFERENCED_ROW_2') return res.status(400).json({ error: 'Publisher not found' });
+    if (err.code === 'ER_NO_REFERENCED_ROW_2') return res.status(400).json({ error: 'Publisher/Author not found' });
     res.status(500).json({ error: 'Could not update book' });
+  }
+};
+
+exports.remove = async (req, res) => {
+  try {
+    const deleted = await service.deleteBook(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Book not found' });
+    res.status(204).end();   // success, nothing to send back
+  } catch (err) {
+    console.error(err.message);
+    // another table (such as order items) still points at this book
+    if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+      return res.status(409).json({ error: 'Book is used in orders and cannot be deleted' });
+    }
+    res.status(500).json({ error: 'Could not delete book' });
   }
 };

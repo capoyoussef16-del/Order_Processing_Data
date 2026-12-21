@@ -17,4 +17,6 @@ app.get('/api/health', async (req, res) => {
 
 const port = process.env.PORT || 5000;
 app.use('/api/books', require('./modules/catalog/book.routes'));
+app.use('/api/publishers', require('./modules/catalog/publisher.routes'));
+app.use('/api/authors', require('./modules/catalog/author.routes'));
 app.listen(port, () => console.log(`Server on port ${port}`));
