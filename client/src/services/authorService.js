@@ -1,5 +1,4 @@
-const API = 'http://localhost:5000/api';
-
+import { API } from './api';
 // Same helper as publisherService.js: sends JSON, shows the API's own error message
 async function request(path, options = {}) {
   const res = await fetch(`${API}${path}`, {

@@ -1,0 +1,126 @@
+/* ---------- Design tokens (Material 3 baseline) ---------- */
+:root {
+  --md-primary: #6750a4;
+  --md-on-primary: #ffffff;
+  --md-secondary-container: #e8def8;
+  --md-on-secondary-container: #1d192b;
+  --md-surface: #fef7ff;
+  --md-surface-container-low: #f7f2fa;
+  --md-surface-container: #f3edf7;
+  --md-on-surface: #1d1b20;
+  --md-on-surface-variant: #49454f;
+  --md-outline: #79747e;
+  --md-outline-variant: #cac4d0;
+  --md-error: #b3261e;
+  --md-error-container: #f9dedc;
+  --md-on-error-container: #410e0b;
+  --md-ok-container: #c4eed0;      /* "in stock" chip */
+  --md-on-ok-container: #072711;
+  --md-shadow-1: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15);
+  --md-shadow-2: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15);
+}
+
+/* ---------- Base ---------- */
+body {
+  font-family: 'Roboto', system-ui, sans-serif;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+}
+h2 { font-size: 1.75rem; font-weight: 400; margin-bottom: 1.25rem; }  /* headline */
+h5 { font-size: 1.1rem; font-weight: 500; }                           /* title */
+a { color: var(--md-primary); }
+
+/* ---------- Top app bar ---------- */
+.md-topbar {
+  display: flex; align-items: center; gap: 2rem;
+  padding: 0 1.5rem; height: 64px;
+  background: var(--md-surface-container);
+  box-shadow: var(--md-shadow-1);
+}
+.md-brand { font-size: 1.375rem; font-weight: 500; color: var(--md-on-surface); }
+.md-nav { display: flex; gap: .5rem; }
+.md-nav-link {
+  padding: .5rem 1.25rem; border-radius: 999px; text-decoration: none;
+  color: var(--md-on-surface-variant); font-weight: 500;
+}
+.md-nav-link:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+.md-nav-link.active {
+  background: var(--md-secondary-container); color: var(--md-on-secondary-container);
+}
+
+/* ---------- Buttons ---------- */
+/* Each variant only picks a background (--b-bg) and text color (--b-fg);
+   the shared rule below turns them into Bootstrap's button variables. */
+.btn-primary, .btn-success { --b-bg: var(--md-primary); --b-fg: var(--md-on-primary); }              /* filled */
+.table .btn-primary { --b-bg: var(--md-secondary-container); --b-fg: var(--md-on-secondary-container); } /* tonal */
+.btn-danger { --b-bg: var(--md-error-container); --b-fg: var(--md-on-error-container); }              /* tonal */
+.btn-secondary { --b-bg: transparent; --b-fg: var(--md-primary); --b-border: var(--md-outline); }    /* outlined */
+
+.btn-primary, .btn-success, .btn-danger, .btn-secondary {
+  --bs-btn-color: var(--b-fg);
+  --bs-btn-bg: var(--b-bg);
+  --bs-btn-border-color: var(--b-border, transparent);
+  --bs-btn-hover-color: var(--b-fg);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--b-bg) 90%, var(--b-fg));   /* "state layer" */
+  --bs-btn-hover-border-color: var(--b-border, transparent);
+  --bs-btn-active-color: var(--b-fg);
+  --bs-btn-active-bg: color-mix(in srgb, var(--b-bg) 82%, var(--b-fg));
+  --bs-btn-active-border-color: var(--b-border, transparent);
+  --bs-btn-disabled-color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  --bs-btn-disabled-bg: color-mix(in srgb, var(--md-on-surface) 12%, transparent);
+  --bs-btn-disabled-border-color: transparent;
+}
+.btn { --bs-btn-border-radius: 999px; --bs-btn-padding-x: 1.5rem; --bs-btn-font-weight: 500; }
+.btn-sm { --bs-btn-padding-x: 1rem; }
+.btn-primary:hover, .btn-success:hover { box-shadow: var(--md-shadow-1); }
+
+/* ---------- Text fields (outlined) ---------- */
+.form-control, .form-select {
+  background-color: transparent; color: var(--md-on-surface);
+  border: 1px solid var(--md-outline); border-radius: 4px; padding: .8rem 1rem;
+}
+.form-control:focus, .form-select:focus {
+  background-color: transparent; border-color: var(--md-primary);
+  box-shadow: 0 0 0 1px var(--md-primary);      /* makes the border look 2px */
+}
+.form-control::placeholder { color: var(--md-on-surface-variant); }
+.form-check-input:checked { background-color: var(--md-primary); border-color: var(--md-primary); }
+.form-check-input:focus { border-color: var(--md-primary); box-shadow: 0 0 0 .2rem rgba(103,80,164,.25); }
+.form-label { color: var(--md-on-surface-variant); font-size: .9rem; }
+
+/* ---------- Cards (filled) ---------- */
+.card {
+  background: var(--md-surface-container-low);
+  border: none; border-radius: 12px;
+  transition: box-shadow .2s;
+}
+.card.h-100:hover { box-shadow: var(--md-shadow-2); }
+.card-footer { background: transparent; border: none; padding: 0 1rem 1rem; }
+.card-text { color: var(--md-on-surface-variant); }
+
+/* ---------- Tables ---------- */
+.table {
+  border-collapse: separate; border-spacing: 0;
+  background: var(--md-surface-container-low);
+  border-radius: 12px; overflow: hidden;
+}
+.table > :not(caption) > * > * {
+  background-color: transparent; box-shadow: none;       /* removes Bootstrap's stripes */
+  color: var(--md-on-surface); padding: .9rem 1rem; vertical-align: middle;
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+.table thead th { color: var(--md-on-surface-variant); font-weight: 500; font-size: .875rem; }
+.table tbody tr:last-child td { border-bottom: none; }
+.table tbody tr:hover td { background: color-mix(in srgb, var(--md-primary) 6%, transparent); }
+
+/* ---------- Alerts and chips ---------- */
+.alert-danger {
+  background: var(--md-error-container); color: var(--md-on-error-container);
+  border: none; border-radius: 12px;
+}
+.md-chip {
+  display: inline-block; padding: .3rem .85rem; border-radius: 8px;
+  font-size: .8rem; font-weight: 500;
+}
+.md-chip-ok { background: var(--md-ok-container); color: var(--md-on-ok-container); }
+.md-chip-off { background: var(--md-surface-container); color: var(--md-on-surface-variant); }

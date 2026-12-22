@@ -1,5 +1,4 @@
-const API = 'http://localhost:5000/api';
-
+import { API } from './api';
 export async function getBooks(search = '') {
   const res = await fetch(`${API}/books?search=${encodeURIComponent(search)}`);
   if (!res.ok) throw new Error('Could not load books');   // fetch doesn't throw on 404/500 by itself
