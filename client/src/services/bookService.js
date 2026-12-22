@@ -1,9 +1,10 @@
 import { API } from './api';
-export async function getBooks(search = '') {
-  const res = await fetch(`${API}/books?search=${encodeURIComponent(search)}`);
-  if (!res.ok) throw new Error('Could not load books');   // fetch doesn't throw on 404/500 by itself
-  const data = await res.json();
-  return data.items;
+
+export async function getBooks(search = '', category = '') {
+  const params = new URLSearchParams({ search, category });   // handles URL encoding
+  const res = await fetch(`${API}/books?${params}`);
+  if (!res.ok) throw new Error('Could not load books');
+  return (await res.json()).items;
 }
 
 export async function deleteBook(id) {
