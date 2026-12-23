@@ -1,0 +1,4 @@
+person2: 
+Test: automatic reorder (run after the test book exists)
+UPDATE Books SET stock_quantity = 2 WHERE isbn = '9780000000001';
+Expected: one new pending order for 10 copies.
