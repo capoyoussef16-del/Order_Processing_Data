@@ -11,6 +11,7 @@ export default function AdminLayout() {
           <NavLink to="/admin/books" className={link}>Books</NavLink>
           <NavLink to="/admin/authors" className={link}>Authors</NavLink>
           <NavLink to="/admin/publishers" className={link}>Publishers</NavLink>
+          <NavLink to="/admin/orders" className={link}>Orders</NavLink>
         </nav>
       </header>
       <Outlet />
