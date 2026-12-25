@@ -29,5 +29,6 @@ app.use('/api/auth', require('./modules/customer/auth.routes'));
 app.use('/api/customer', require('./modules/customer/customer.routes'));
 app.use('/api/cart', require('./modules/customer/cart.routes'));
 app.use('/api/orders', require('./modules/customer/order.routes'));
+app.use('/api/reports', require('./modules/reports/report.routes'));
 
 app.listen(port, () => console.log(`Server on port ${port}`));
