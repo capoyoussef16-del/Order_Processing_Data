@@ -1,0 +1,41 @@
+-- Run once, on a freshly created database (after schema.sql)
+USE order_processing_system;
+
+INSERT INTO Publishers (publisher_id, name) VALUES (101, 'Sample Press');
+
+INSERT INTO Books (book_id, isbn, title, category, price, stock_quantity, publisher_id) VALUES
+(101, '9780000000001', 'Stars', 'Science', 20, 50, 101),
+(102, '9780000000002', 'Atoms', 'Science', 15, 50, 101),
+(103, '9780000000003', 'Cells', 'Science', 10, 50, 101),
+(104, '9780000000004', 'Genes', 'Science', 25, 50, 101),
+(105, '9780000000005', 'Colors', 'Art', 30, 50, 101);
+
+-- admin@test.com / admin123 (test data only). The other two users cannot log in.
+INSERT INTO Users (user_id, email, password_hash, role) VALUES
+(100, 'admin@test.com', '$2b$10$o3wPPzBs8/fbO3hcWlkUxO.mGZPjf6gs5elC8Tjwl17dc3ipr0mZy', 'admin'),
+(101, 'ali@test.com', 'x', 'customer'),
+(102, 'mona@test.com', 'x', 'customer');
+
+INSERT INTO Customers (customer_id, user_id, first_name, last_name) VALUES
+(101, 101, 'Ali', 'Test'), (102, 102, 'Mona', 'Test');
+
+INSERT INTO CustomerOrders (order_id, customer_id, total_amount, status, created_at) VALUES
+(1001, 101, 55,  'delivered', NOW() - INTERVAL 10 DAY),
+(1002, 102, 80,  'delivered', NOW() - INTERVAL 20 DAY),
+(1003, 101, 100, 'delivered', NOW() - INTERVAL 6 MONTH),
+(1004, 102, 250, 'pending',   NOW() - INTERVAL 5 DAY),
+(1005, 101, 30,  'cancelled', NOW() - INTERVAL 3 DAY);
+
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+(1001, 101, 2, 20), (1001, 102, 1, 15),
+(1002, 103, 5, 10), (1002, 105, 1, 30),
+(1003, 104, 4, 25),
+(1004, 104, 10, 25),
+(1005, 105, 1, 30);
+
+INSERT INTO Payments (order_id, amount, payment_method, payment_status) VALUES
+(1001, 55, 'card', 'paid'), (1002, 80, 'card', 'paid'), (1003, 100, 'cash', 'paid'),
+(1004, 250, 'cash', 'pending'), (1005, 30, 'card', 'refunded');
+
+INSERT INTO PublisherOrders (publisher_id, book_id, quantity, status) VALUES
+(101, 101, 10, 'received'), (101, 101, 10, 'pending');
