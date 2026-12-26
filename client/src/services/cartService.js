@@ -48,3 +48,9 @@ export function removeCartItem(bookId) {
     method: 'DELETE',
   });
 }
+
+export function clearCart() {
+  return cartRequest('', {
+    method: 'DELETE',
+  });
+}
