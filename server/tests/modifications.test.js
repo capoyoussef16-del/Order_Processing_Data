@@ -93,10 +93,24 @@ test('cart rejects invalid quantities', async () => {
     assert.equal(res.status, 400, `quantity ${JSON.stringify(quantity)}`);
   }
 });
+test('card details are validated', async () => {
+  const bad = [
+    {},
+    { cardNumber: '4242424242424241', expiry: '12/30' },
+    { cardNumber: 'abcd', expiry: '12/30' },
+    { cardNumber: '4242424242424242', expiry: '13/30' },
+    { cardNumber: '4242424242424242', expiry: '01/20' },
+  ];
+  for (const card of bad) {
+    const res = await call('POST', '/orders/checkout', { paymentMethod: 'card', ...card }, customer);
+    assert.equal(res.status, 400, JSON.stringify(card));
+    assert.match(res.data.error, /card|expiry/i);
+  }
+});
 test('checkout: empty body, card paid, stock deducted, ISBN shown', async () => {
   assert.equal((await call('POST', '/orders/checkout', undefined, customer)).status, 400);
   await call('POST', '/cart/items', { bookId, quantity: 2 }, customer);
-  const res = await call('POST', '/orders/checkout', { paymentMethod: 'card' }, customer);
+  const res = await call('POST', '/orders/checkout', { paymentMethod: 'card', cardNumber: '4242 4242 4242 4242', expiry: '12/30' }, customer);
   assert.equal(res.status, 201);
   const { data } = await call('GET', `/orders/${res.data.orderId}`, undefined, customer);
   assert.equal(data.payment_status, 'paid');
