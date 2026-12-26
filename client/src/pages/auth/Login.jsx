@@ -11,10 +11,10 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
- async function handleSubmit(e) {
-  e.preventDefault();
-  setError('');
-  setLoading(true);
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
     try {
       const user = await login(email, password);
@@ -25,7 +25,6 @@ export default function Login() {
       setLoading(false);
     }
   }
-}
 
   return (
     <main className="auth-page">

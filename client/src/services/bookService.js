@@ -25,6 +25,7 @@ export async function createBook(book) {
   const res = await fetch(`${API}/books`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    body: JSON.stringify(book),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Could not add book');   // shows the API's own message

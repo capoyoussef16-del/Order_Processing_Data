@@ -8,12 +8,13 @@ export default function CustomerLayout() {
 
   async function handleLogout() {
     try {
-      await clearCart();
-      logout();
-      navigate('/login');
+      await clearCart();   // the project requires logout to empty the cart
     } catch (err) {
-      alert('Could not clear your cart. Please try logging out again.');
+      // offline or expired login: still log out
+      console.error('Could not clear the cart:', err.message);
     }
+    logout();
+    navigate('/login');
   }
 
   return (
