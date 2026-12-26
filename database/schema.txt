@@ -35,7 +35,7 @@ CREATE TABLE PublisherOrders (
   publisher_id INT NOT NULL,
   book_id INT NOT NULL,
   quantity INT NOT NULL CHECK (quantity > 0),
-  status ENUM('pending','received') NOT NULL DEFAULT 'pending',
+  status ENUM('pending','Confirmed') NOT NULL DEFAULT 'pending',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   received_at DATETIME NULL,
   FOREIGN KEY (publisher_id) REFERENCES Publishers(publisher_id),
@@ -60,14 +60,15 @@ CREATE TRIGGER auto_reorder AFTER UPDATE ON Books
 FOR EACH ROW
 BEGIN
   IF OLD.stock_quantity >= NEW.reorder_threshold
-     AND NEW.stock_quantity < NEW.reorder_threshold THEN
+     AND NEW.stock_quantity < NEW.reorder_threshold
+     AND NOT EXISTS (SELECT 1 FROM PublisherOrders
+                     WHERE book_id = NEW.book_id AND status = 'pending') THEN
     INSERT INTO PublisherOrders (publisher_id, book_id, quantity)
     VALUES (NEW.publisher_id, NEW.book_id, 10);
   END IF;
 END$$
 
 DELIMITER ;
-
 -- Customer Schema:
 
 -- 1. Users: Authentication information
