@@ -1,7 +1,9 @@
 const router = require('express').Router();
 const controller = require('./order.controller');
+const requireAdmin = require('../../middleware/requireAdmin');
 
-router.get('/', controller.list);      // todo: add admin auth
-router.get('/:id', controller.getOne); // todo: add admin auth
-router.post('/:id/receive', controller.receive); // todo: add admin auth
+router.get('/', requireAdmin, controller.list);
+router.get('/:id', requireAdmin, controller.getOne);
+router.post('/:id/receive', requireAdmin, controller.receive);
+
 module.exports = router;
