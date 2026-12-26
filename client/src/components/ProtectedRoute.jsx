@@ -9,7 +9,7 @@ export default function ProtectedRoute({ allowedRoles }) {
   }
 
   if (!allowedRoles.includes(user.role)) {
-    return <Navigate to="/books" replace />;
+    return <Navigate to={user.role === 'admin' ? '/admin/books' : '/books'} replace />;
   }
 
   return <Outlet />;
