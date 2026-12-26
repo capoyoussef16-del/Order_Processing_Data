@@ -7,6 +7,7 @@ import PublisherList from './pages/admin/PublisherList';
 import AuthorList from './pages/admin/AuthorList';
 import OrderList from './pages/admin/OrderList';
 import OrderDetails from './pages/admin/OrderDetails';
+import Reports from './pages/admin/Reports';
 
 import BookBrowse from './pages/customer/BookBrowse';
 import BookDetails from './pages/customer/BookDetails';

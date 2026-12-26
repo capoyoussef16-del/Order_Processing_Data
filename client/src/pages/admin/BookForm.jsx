@@ -1,7 +1,30 @@
 import { useEffect, useState } from 'react';
 import { getPublishers, createBook, updateBook, getAuthors, getBook } from '../../services/bookService';
+import { CATEGORIES } from '../../services/categories';
 
-const empty = { isbn: '', title: '', category: '', price: '', stock: '', publisherId: '' };
+const empty = { isbn: '', title: '', category: '', price: '', stock: '', threshold: '', publisherId: '', publicationYear: '' };
+
+// Returns an error message, or '' if everything is valid. Mirrors the server's rules.
+const validate = (f) => {
+  const thisYear = new Date().getFullYear();
+  const year = Number(f.publicationYear);
+  const price = Number(f.price);
+  const stock = Number(f.stock);
+
+  if (!/^(\d{13}|\d{9}[\dX])$/.test(String(f.isbn).trim()))
+    return 'ISBN must be 13 digits, or 10 characters (the last may be X)';
+  if (!String(f.title).trim()) return 'Title is required';
+  if (!Number.isInteger(year) || year < 1000 || year > thisYear)
+    return `Publication year must be a whole number between 1000 and ${thisYear}`;
+  if (!CATEGORIES.includes(f.category)) return 'Choose a category';
+  if (f.price === '' || Number.isNaN(price) || price < 0) return 'Price must be 0 or more';
+  if (f.stock === '' || !Number.isInteger(stock) || stock < 0)
+    return 'Stock must be a whole number, 0 or more';
+  if (f.threshold === '' || !Number.isInteger(Number(f.threshold)) || Number(f.threshold) < 0)
+    return 'Minimum stock must be a whole number, 0 or more';
+  if (!f.publisherId) return 'Choose a publisher';
+  return '';
+};
 
 export default function BookForm({ book, onSaved }) {
   const [form, setForm] = useState(
@@ -32,19 +55,27 @@ export default function BookForm({ book, onSaved }) {
   
   const handleSubmit = async (e) => {
     e.preventDefault();   // stops the browser reloading the page
+    setError('');         // clear the previous message
+
+    const problem = validate(form);
+    if (problem) { setError(problem); return; }
+    if (!authorIds || authorIds.length === 0) { setError('Choose at least one author'); return; }
+
     try {
       // inputs always give text, but the API expects real numbers
-    const payload = {
-      isbn: form.isbn,
-      title: form.title,
-      category: form.category,
-      price: Number(form.price),
-      stock: Number(form.stock),
-      publisherId: Number(form.publisherId),
-      authorIds,
-    };
-    if (book) await updateBook(book.bookId, payload);
-    else await createBook(payload);
+      const payload = {
+        isbn: String(form.isbn).trim(),
+        title: form.title.trim(),
+        publicationYear: Number(form.publicationYear),   // this line was missing
+        category: form.category,
+        price: Number(form.price),
+        stock: Number(form.stock),
+        threshold: Number(form.threshold),
+        publisherId: Number(form.publisherId),
+        authorIds,
+      };
+      if (book) await updateBook(book.bookId, payload);
+      else await createBook(payload);
       setForm(empty);
       onSaved();
     } catch (err) {
@@ -53,18 +84,26 @@ export default function BookForm({ book, onSaved }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="card card-body mb-3">
+    <form onSubmit={handleSubmit} noValidate className="card card-body mb-3" >
       {error && <div className="alert alert-danger">{error}</div>}
       <input className="form-control mb-2" name="isbn" placeholder="ISBN (10 or 13 digits)"
              value={form.isbn} onChange={handleChange} required />
       <input className="form-control mb-2" name="title" placeholder="Title"
              value={form.title} onChange={handleChange} required />
-      <input className="form-control mb-2" name="category" placeholder="Category"
-             value={form.category} onChange={handleChange} required />
+   <input className="form-control mb-2" name="publicationYear" type="number" min="1000"
+       max={new Date().getFullYear()} placeholder="Publication year"
+       value={form.publicationYear} onChange={handleChange} required />
+<select className="form-select mb-2" name="category"
+        value={form.category} onChange={handleChange} required>
+  <option value="">Choose category</option>
+  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+</select>
       <input className="form-control mb-2" name="price" type="number" min="0" step="0.01"
              placeholder="Price" value={form.price} onChange={handleChange} required />
       <input className="form-control mb-2" name="stock" type="number" min="0" step="1"
              placeholder="Stock" value={form.stock} onChange={handleChange} required />
+      <input className="form-control mb-2" name="threshold" type="number" min="0" step="1"
+             placeholder="Minimum stock (reorder threshold)" value={form.threshold} onChange={handleChange} required />
       <select className="form-select mb-2" name="publisherId"
               value={form.publisherId} onChange={handleChange} required>
         <option value="">Choose publisher</option>

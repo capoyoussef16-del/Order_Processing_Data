@@ -1,9 +1,13 @@
 // author.routes.js
+const requireAdmin = require('../../middleware/requireAdmin');
 const router = require('express').Router();
 const controller = require('./author.controller');
 
 router.get('/', controller.list);
-router.post('/', controller.create);   // TODO: add admin auth
-router.put('/:id', controller.update);      // TODO: add admin auth
-router.delete('/:id', controller.remove);   // TODO: add admin auth
+router.post('/', requireAdmin, controller.create);
+router.post('/', controller.create);   
+router.post('/', requireAdmin, controller.create);
+router.put('/:id', controller.update);      
+router.post('/', requireAdmin, controller.create);
+router.delete('/:id', controller.remove);   
 module.exports = router;

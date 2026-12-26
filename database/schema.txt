@@ -1,4 +1,6 @@
+DROP DATABASE IF EXISTS order_processing_system;
 CREATE DATABASE order_processing_system;
+USE order_processing_system;
 
 CREATE TABLE Publishers (
   publisher_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -13,10 +15,11 @@ CREATE TABLE Books (
   book_id INT AUTO_INCREMENT PRIMARY KEY,
   isbn VARCHAR(13) NOT NULL UNIQUE,
   title VARCHAR(200) NOT NULL,
-  category VARCHAR(80) NOT NULL,
+  publication_year SMALLINT NOT NULL CHECK (publication_year BETWEEN 1000 AND 2100),
+  category ENUM('Science','Art','Religion','History','Geography') NOT NULL, 
   price DECIMAL(10,2) NOT NULL CHECK (price >= 0),
   stock_quantity INT NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
-  reorder_threshold INT NOT NULL DEFAULT 5,
+  reorder_threshold INT NOT NULL CHECK (reorder_threshold >= 0),
   publisher_id INT NOT NULL,
   FOREIGN KEY (publisher_id) REFERENCES Publishers(publisher_id)
 );
@@ -42,18 +45,28 @@ CREATE TABLE PublisherOrders (
 
 
 
+DELIMITER $$
+
+CREATE TRIGGER prevent_negative_stock BEFORE UPDATE ON Books
+FOR EACH ROW
+BEGIN
+  IF NEW.stock_quantity < 0 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Stock cannot be negative';
+  END IF;
+END$$
+
+-- Orders 10 copies when stock drops from at/above the minimum to below it
 CREATE TRIGGER auto_reorder AFTER UPDATE ON Books
 FOR EACH ROW
-INSERT INTO PublisherOrders (publisher_id, book_id, quantity)
-SELECT NEW.publisher_id, NEW.book_id, 10 FROM DUAL
-WHERE NEW.stock_quantity <= NEW.reorder_threshold
-  AND NOT EXISTS (SELECT 1 FROM PublisherOrders
-                  WHERE book_id = NEW.book_id AND status = 'pending');
+BEGIN
+  IF OLD.stock_quantity >= NEW.reorder_threshold
+     AND NEW.stock_quantity < NEW.reorder_threshold THEN
+    INSERT INTO PublisherOrders (publisher_id, book_id, quantity)
+    VALUES (NEW.publisher_id, NEW.book_id, 10);
+  END IF;
+END$$
 
-
-
-
-
+DELIMITER ;
 
 -- Customer Schema:
 
@@ -129,5 +142,3 @@ CREATE TABLE Payments (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (order_id) REFERENCES CustomerOrders(order_id)
 );
-
---------------------------
