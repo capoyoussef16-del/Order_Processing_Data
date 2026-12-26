@@ -1,6 +1,8 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { logout } from '../services/authService';
 
 export default function AdminLayout() {
+  const navigate = useNavigate();                 // inside the component, as its first line
   const link = ({ isActive }) => 'md-nav-link' + (isActive ? ' active' : '');
 
   return (
@@ -12,7 +14,12 @@ export default function AdminLayout() {
           <NavLink to="/admin/authors" className={link}>Authors</NavLink>
           <NavLink to="/admin/publishers" className={link}>Publishers</NavLink>
           <NavLink to="/admin/orders" className={link}>Orders</NavLink>
+          <NavLink to="/admin/reports" className={link}>Reports</NavLink>
         </nav>
+        <button className="btn btn-secondary btn-sm ms-auto"
+                onClick={() => { logout(); navigate('/login'); }}>
+          Log out
+        </button>
       </header>
       <Outlet />
     </>

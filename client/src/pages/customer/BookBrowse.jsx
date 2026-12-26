@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
+import BookFilters, { noFilters } from '../../components/BookFilters';
 import { getBooks } from '../../services/bookService';
 import BookCard from '../../components/BookCard';
 
 export default function BookBrowse() {
   const [books, setBooks] = useState([]);
-  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState(noFilters);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    getBooks(search).then(setBooks).catch((err) => setError(err.message));
-  }, [search]);
+    getBooks(filters).then(setBooks).catch((err) => setError(err.message));
+  }, [filters]);
 
   return (
     <div className="container mt-4">
       <h2>Books</h2>
-      <input className="form-control mb-3" placeholder="Search title or ISBN"
-             value={search} onChange={(e) => setSearch(e.target.value)} />
+      <BookFilters filters={filters} onChange={setFilters} />
       {error && <div className="alert alert-danger">{error}</div>}
       <div className="row g-3">
         {books.map((b) => (

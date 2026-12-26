@@ -23,6 +23,9 @@ const validate = (f) => {
   if (f.threshold === '' || !Number.isInteger(Number(f.threshold)) || Number(f.threshold) < 0)
     return 'Minimum stock must be a whole number, 0 or more';
   if (!f.publisherId) return 'Choose a publisher';
+  const threshold = Number(f.threshold);
+  if (f.threshold === '' || !Number.isInteger(threshold) || threshold < 0)
+  return 'Threshold must be a whole number, 0 or more';
   return '';
 };
 

@@ -1,13 +1,10 @@
-// publisher.routes.js
-const requireAdmin = require('../../middleware/requireAdmin');
 const router = require('express').Router();
 const controller = require('./publisher.controller');
+const requireAdmin = require('../../middleware/requireAdmin');
 
-router.get('/', controller.list); 
+router.get('/', controller.list);                         // public for now
 router.post('/', requireAdmin, controller.create);
-router.post('/', controller.create);      
-router.post('/', requireAdmin, controller.create);
-router.put('/:id', controller.update);   
-router.post('/', requireAdmin, controller.create);
-router.delete('/:id', controller.remove);   
+router.put('/:id', requireAdmin, controller.update);
+router.delete('/:id', requireAdmin, controller.remove);
+
 module.exports = router;

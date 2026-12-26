@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import BookFilters, { noFilters } from '../../components/BookFilters';
 import { getBooks, deleteBook } from '../../services/bookService';
 import BookForm from './BookForm';
 
 export default function BookList() {
   const [books, setBooks] = useState([]);
-  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState(noFilters);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);   // bumping this re-runs the fetch
@@ -12,11 +13,11 @@ export default function BookList() {
 
   useEffect(() => {
     setLoading(true);
-    getBooks(search)
+    getBooks(filters)
       .then((items) => { setBooks(items); setError(''); })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [search, reload]);
+  }, [filters, reload]);
 
   const handleDelete = async (book) => {
     if (!window.confirm(`Delete "${book.title}"?`)) return;
@@ -41,8 +42,7 @@ export default function BookList() {
             onSaved={() => { setEditing(null); setReload(reload + 1); }}
         />
         )}
-      <input className="form-control mb-3" placeholder="Search title or ISBN"
-             value={search} onChange={(e) => setSearch(e.target.value)} />
+      <BookFilters filters={filters} onChange={setFilters} />
       {error && <div className="alert alert-danger">{error}</div>}
       {loading && <p>Loading...</p>}
             <table className="table table-striped">
