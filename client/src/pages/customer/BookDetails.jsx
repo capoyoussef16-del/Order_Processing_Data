@@ -91,7 +91,6 @@ export default function BookDetails() {
           </p>
           
           
-          
         
           <div className="card md-facts-card">
             <dl className="md-facts">
@@ -111,14 +110,6 @@ export default function BookDetails() {
               </div>
             </dl>
           </div>
-
-
-
-
-
-
-
-
 
 
             <dl className="md-facts">
