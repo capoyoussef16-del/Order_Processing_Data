@@ -74,6 +74,7 @@ DELIMITER ;
 -- 1. Users: Authentication information
 CREATE TABLE Users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
@@ -86,8 +87,8 @@ CREATE TABLE Customers (
     user_id INT NOT NULL UNIQUE,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL,
-    phone VARCHAR(30),
-    address VARCHAR(255),
+    phone VARCHAR(30) NOT NULL,
+    address VARCHAR(255) NOT NULL,
     FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
 

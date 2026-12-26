@@ -6,5 +6,6 @@ router.get('/', authenticate, cartController.getCart);
 router.post('/items', authenticate, cartController.addToCart);
 router.put('/items/:bookId', authenticate, cartController.updateCartItem);
 router.delete('/items/:bookId', authenticate, cartController.removeCartItem);
+router.delete('/', authenticate, cartController.clearCart);
 
 module.exports = router;

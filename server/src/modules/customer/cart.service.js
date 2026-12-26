@@ -161,6 +161,16 @@ async function removeCartItem(userId, bookId) {
     return { message: 'Book removed from cart successfully' };
 }
 
+async function clearCart(userId) {
+    const [result] = await db.query(
+        `DELETE CartItems FROM CartItems
+         JOIN Carts ON CartItems.cart_id = Carts.cart_id
+         JOIN Customers ON Carts.customer_id = Customers.customer_id
+         WHERE Customers.user_id = ?`,
+        [userId]
+    );
 
+    return { message: 'Cart cleared successfully' };
+}
 
-module.exports = {getCart,addToCart,updateCartItem,removeCartItem};
+module.exports = {getCart,addToCart,updateCartItem,removeCartItem,clearCart};

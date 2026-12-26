@@ -9,7 +9,7 @@ const db = require('../src/config/db');
 const API = `http://localhost:${process.env.PORT || 5000}/api`;
 const admin = jwt.sign({ role: 'admin' }, process.env.JWT_SECRET);
 const run = String(Date.now());
-const user = { firstName: 'Test', lastName: 'User', email: `t${run}@test.com`, password: 'password123' };
+const user = { username: `t${run}`, firstName: 'Test', lastName: 'User', phone: '0100', address: 'Alex', email: `t${run}@test.com`, password: 'password123' };
 const book = { isbn: run.slice(-13), title: `Test ${run}`, category: 'Art', publicationYear: 2000,
   price: 10, stock: 9, threshold: 5 };
 let customer, bookId, authorName, publisherName, orderId;

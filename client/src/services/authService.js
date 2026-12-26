@@ -14,7 +14,7 @@ export async function login(email, password) {
   if (!response.ok) {
     throw new Error(data.error || 'Login failed');
   }
-  
+
   localStorage.setItem('token', data.user.token);
   localStorage.setItem('user', JSON.stringify(data.user));
 

@@ -16,13 +16,14 @@ export default function Login() {
   setError('');
   setLoading(true);
 
-  try {
-    const user = await login(email, password);
-    navigate(user.role === 'admin' ? '/admin/books' : '/books');
-  } catch (err) {
-    setError(err.message);
-  } finally {
-    setLoading(false);
+    try {
+      const user = await login(email, password);
+      navigate(user.role === 'admin' ? '/admin/books' : '/books');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
 }
 
@@ -46,11 +47,11 @@ export default function Login() {
 
         <form onSubmit={handleSubmit}>
           <div className="auth-field">
-            <label htmlFor="email">Email address</label>
+            <label htmlFor="email">Email or username</label>
             <input
               id="email"
-              type="email"
-              placeholder="you@example.com"
+              type="text"
+              placeholder="you@example.com or username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required

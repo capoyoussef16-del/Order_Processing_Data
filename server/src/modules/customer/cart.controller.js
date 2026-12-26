@@ -97,4 +97,14 @@ async function removeCartItem(req, res) {
     }
 }
 
-module.exports = {getCart,addToCart,updateCartItem,removeCartItem};
+async function clearCart(req, res) {
+    try {
+        const result = await cartService.clearCart(req.user.userId);
+        res.json(result);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Failed to clear cart' });
+    }
+}
+
+module.exports = {getCart,addToCart,updateCartItem,removeCartItem,clearCart};

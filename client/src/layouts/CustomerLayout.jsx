@@ -3,12 +3,17 @@ import { useCart } from '../context/CartContext';
 import { logout } from '../services/authService';
 
 export default function CustomerLayout() {
-  const { cartCount } = useCart();
+  const { cartCount, clearCart } = useCart();
   const navigate = useNavigate();
 
-  function handleLogout() {
-    logout();
-    navigate('/login');
+  async function handleLogout() {
+    try {
+      await clearCart();
+      logout();
+      navigate('/login');
+    } catch (err) {
+      alert('Could not clear your cart. Please try logging out again.');
+    }
   }
 
   return (

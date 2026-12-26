@@ -35,3 +35,10 @@ export function updateProfile(profile) {
     body: JSON.stringify(profile),
   });
 }
+
+export function changePassword(currentPassword, newPassword) {
+  return customerRequest('/password', {
+    method: 'PUT',
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}

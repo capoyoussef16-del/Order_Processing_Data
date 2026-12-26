@@ -63,6 +63,11 @@ export function CartProvider({ children }) {
     return result;
   };
 
+  const clearCart = async () => {
+    await cartService.clearCart();
+    setCart([]);
+  };
+
   const cartCount = cart.reduce(
     (total, item) => total + Number(item.quantity),
     0
@@ -78,6 +83,7 @@ export function CartProvider({ children }) {
         addItem,
         updateItem,
         removeItem,
+        clearCart,
       }}
     >
       {children}

@@ -74,6 +74,7 @@ export default function OrderDetails() {
           <table className="table align-middle">
             <thead>
               <tr>
+                <th>ISBN</th>
                 <th>Book</th>
                 <th>Unit Price</th>
                 <th>Quantity</th>
@@ -84,6 +85,7 @@ export default function OrderDetails() {
             <tbody>
               {order.items.map((item) => (
                 <tr key={item.book_id}>
+                  <td>{item.isbn}</td>
                   <td>{item.title}</td>
                   <td>${Number(item.unit_price).toFixed(2)}</td>
                   <td>{item.quantity}</td>
