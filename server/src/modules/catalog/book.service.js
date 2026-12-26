@@ -3,7 +3,7 @@ const db = require("../../config/db");
 exports.listBooks = async (search = "", category = "") => {
   let sql = `
     SELECT book_id AS bookId, isbn, title, category, price,
-           stock_quantity AS stock, publisher_id AS publisherId, publication_year AS publicationYear
+           stock_quantity AS stock, reorder_threshold AS threshold, publisher_id AS publisherId, publication_year AS publicationYear
     FROM Books
     WHERE (title LIKE ? OR isbn LIKE ?)`;
   const params = [`%${search}%`, `%${search}%`]; // % means "any text"
@@ -20,7 +20,7 @@ exports.listBooks = async (search = "", category = "") => {
 exports.getBook = async (id) => {
   const [rows] = await db.query(
     `SELECT b.book_id AS bookId, b.isbn, b.title, b.category, b.price,
-            b.stock_quantity AS stock, b.publisher_id AS publisherId,
+            b.stock_quantity AS stock, b.reorder_threshold AS threshold, b.publisher_id AS publisherId,
             p.name AS publisherName, b.publication_year AS publicationYear
      FROM Books b JOIN Publishers p ON p.publisher_id = b.publisher_id
      WHERE b.book_id = ?`,
@@ -42,9 +42,9 @@ exports.createBook = async (b) => {
   try {
     await conn.beginTransaction();
     const [result] = await conn.query(
- `INSERT INTO Books (isbn, title, publication_year, category, price, stock_quantity, publisher_id)
- VALUES (?, ?, ?, ?, ?, ?, ?)`,
-[b.isbn, b.title, b.publicationYear, b.category, b.price, b.stock, b.publisherId],
+ `INSERT INTO Books (isbn, title, publication_year, category, price, stock_quantity, reorder_threshold, publisher_id)
+ VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+[b.isbn, b.title, b.publicationYear, b.category, b.price, b.stock, b.threshold, b.publisherId],
     );
     bookId = result.insertId;
 
@@ -70,9 +70,9 @@ exports.updateBook = async (id, b) => {
     await conn.beginTransaction();
         const [result] = await conn.query(
       `UPDATE Books SET isbn = ?, title = ?, category = ?, price = ?,
-              stock_quantity = ?, publisher_id = ?, publication_year = ?
+              stock_quantity = ?, reorder_threshold = ?, publisher_id = ?, publication_year = ?
        WHERE book_id = ?`,
-      [b.isbn, b.title, b.category, b.price, b.stock, b.publisherId, b.publicationYear, id],
+      [b.isbn, b.title, b.category, b.price, b.stock, b.threshold, b.publisherId, b.publicationYear, id],
     );
     // only touch links if the book exists and authorIds was sent
     if (result.affectedRows > 0 && b.authorIds !== undefined) {
