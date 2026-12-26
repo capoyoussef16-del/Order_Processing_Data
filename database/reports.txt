@@ -1,0 +1,46 @@
+USE order_processing_system;
+SET @from = '2026-01-01', @to = '2026-12-31', @category = 'Science', @isbn = '9781234567890';
+
+-- 1. Total sales in a date range (paid, not cancelled)
+SELECT COALESCE(SUM(co.total_amount), 0) AS total_sales
+FROM CustomerOrders co
+JOIN Payments p ON p.order_id = co.order_id
+WHERE p.payment_status = 'paid' AND co.status <> 'cancelled'
+  AND co.created_at >= @from AND co.created_at < DATE_ADD(@to, INTERVAL 1 DAY);
+
+-- 2. Top 5 customers in the last 3 months
+SELECT c.customer_id, c.first_name, c.last_name, SUM(co.total_amount) AS total_purchases
+FROM Customers c
+JOIN CustomerOrders co ON co.customer_id = c.customer_id
+JOIN Payments p ON p.order_id = co.order_id
+WHERE p.payment_status = 'paid' AND co.status <> 'cancelled'
+  AND co.created_at >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)
+GROUP BY c.customer_id, c.first_name, c.last_name
+ORDER BY total_purchases DESC, c.customer_id
+LIMIT 5;
+
+-- 3. Top 3 books in a category (all time)
+SELECT b.isbn, b.title, SUM(coi.quantity) AS total_sold
+FROM Books b
+JOIN CustomerOrderItems coi ON coi.book_id = b.book_id
+JOIN CustomerOrders co ON co.order_id = coi.order_id
+JOIN Payments p ON p.order_id = co.order_id
+WHERE p.payment_status = 'paid' AND co.status <> 'cancelled' AND b.category = @category
+GROUP BY b.book_id, b.isbn, b.title
+ORDER BY total_sold DESC, b.book_id
+LIMIT 3;
+
+-- 4. Times a book was ordered from its publisher
+SELECT b.isbn, b.title, COUNT(po.order_id) AS times_ordered
+FROM Books b
+LEFT JOIN PublisherOrders po ON po.book_id = b.book_id
+WHERE b.isbn = @isbn
+GROUP BY b.book_id, b.isbn, b.title;
+
+-- 5. Pending publisher orders
+SELECT po.order_id, b.isbn, b.title, p.name AS publisher, po.quantity, po.created_at
+FROM PublisherOrders po
+JOIN Books b ON b.book_id = po.book_id
+JOIN Publishers p ON p.publisher_id = po.publisher_id
+WHERE po.status = 'pending'
+ORDER BY po.created_at, po.order_id;
