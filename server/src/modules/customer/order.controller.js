@@ -1,14 +1,20 @@
 
 const orderService = require('./order.service');
+const validateCard = require('./card.validation');
 
 async function checkout(req, res) {
     try {
-        const { paymentMethod } = req.body;
+        const { paymentMethod, cardNumber, expiry } = req.body;
 
         if (!['cash', 'card'].includes(paymentMethod)) {
             return res.status(400).json({
                 error: 'Payment method must be cash or card'
             });
+        }
+
+        if (paymentMethod === 'card') {
+            const cardError = validateCard(cardNumber, expiry);
+            if (cardError) return res.status(400).json({ error: cardError });
         }
 
         const result = await orderService.checkout(
