@@ -9,6 +9,8 @@ export default function Checkout() {
   const navigate = useNavigate();
 
   const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [cardNumber, setCardNumber] = useState('');
+  const [expiry, setExpiry] = useState('');
   const [error, setError] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
 
@@ -22,7 +24,10 @@ export default function Checkout() {
     setPlacingOrder(true);
 
     try {
-      const result = await checkout(paymentMethod);
+      const result = await checkout(
+        paymentMethod,
+        paymentMethod === 'card' ? { cardNumber, expiry } : {}
+      );
 
       await refreshCart();
 
@@ -133,8 +138,33 @@ export default function Checkout() {
               </label>
             </div>
 
+            {paymentMethod === 'card' && (
+              <div className="mb-3">
+                <label className="form-label" htmlFor="cardNumber">Card number</label>
+                <input
+                  className="form-control mb-2"
+                  id="cardNumber"
+                  inputMode="numeric"
+                  autoComplete="cc-number"
+                  maxLength={23}
+                  value={cardNumber}
+                  onChange={(e) => setCardNumber(e.target.value)}
+                />
+                <label className="form-label" htmlFor="expiry">Expiry date</label>
+                <input
+                  className="form-control"
+                  id="expiry"
+                  placeholder="MM/YY"
+                  autoComplete="cc-exp"
+                  maxLength={5}
+                  value={expiry}
+                  onChange={(e) => setExpiry(e.target.value)}
+                />
+              </div>
+            )}
+
             <div className="alert alert-info">
-              Payment will be recorded as pending.
+              Card payments are recorded as paid, cash as pending.
               No actual card transaction is processed.
             </div>
 

@@ -17,8 +17,8 @@ export default function Login() {
     setLoading(true);
 
     try {
-      await login(email, password);
-      navigate('/books');
+      const user = await login(email, password);
+      navigate(user.role === 'admin' ? '/admin/books' : '/books');
     } catch (err) {
       setError(err.message);
     } finally {

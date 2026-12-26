@@ -15,10 +15,6 @@ export async function login(email, password) {
     throw new Error(data.error || 'Login failed');
   }
 
-  if (data.user.role !== 'customer') {
-    throw new Error('This login page is for customers only.');
-  }
-
   localStorage.setItem('token', data.user.token);
   localStorage.setItem('user', JSON.stringify(data.user));
 

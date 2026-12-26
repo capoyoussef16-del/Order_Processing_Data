@@ -1,7 +1,7 @@
 
 import { API } from './api';
 
-export async function checkout(paymentMethod) {
+export async function checkout(paymentMethod, card = {}) {
   const token = localStorage.getItem('token');
 
   if (!token) {
@@ -14,7 +14,7 @@ export async function checkout(paymentMethod) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ paymentMethod }),
+    body: JSON.stringify({ paymentMethod, ...card }),
   });
 
   const data = await response.json().catch(() => ({}));
