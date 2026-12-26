@@ -21,10 +21,10 @@ const isValidBook = (b) =>
 
 exports.list = async (req, res) => {
   try {
-    const { search, category } = req.query; // the part after ? in the URL
-    res.json({ items: await service.listBooks(search, category) });
+    const { search, category, author, publisher } = req.query;
+    res.json({ items: await service.listBooks(search, category, author, publisher) });
   } catch (err) {
-    console.error(err.message); // real reason stays in the terminal
+    console.error(err.message);
     res.status(500).json({ error: "Could not load books" });
   }
 };

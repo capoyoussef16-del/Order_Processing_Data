@@ -1,19 +1,23 @@
 const db = require("../../config/db");
 
-exports.listBooks = async (search = "", category = "") => {
+exports.listBooks = async (search = '', category = '', author = '', publisher = '') => {
   let sql = `
-    SELECT book_id AS bookId, isbn, title, category, price,
-           stock_quantity AS stock, reorder_threshold AS threshold, publisher_id AS publisherId, publication_year AS publicationYear
-    FROM Books
-    WHERE (title LIKE ? OR isbn LIKE ?)`;
-  const params = [`%${search}%`, `%${search}%`]; // % means "any text"
+    SELECT DISTINCT b.book_id AS bookId, b.isbn, b.title, b.category, b.price,
+           b.stock_quantity AS stock, b.publisher_id AS publisherId,
+           b.publication_year AS publicationYear,
+           b.reorder_threshold AS threshold
+    FROM Books b
+    JOIN Publishers p ON p.publisher_id = b.publisher_id
+    LEFT JOIN BookAuthors ba ON ba.book_id = b.book_id
+    LEFT JOIN Authors a ON a.author_id = ba.author_id
+    WHERE (b.title LIKE ? OR b.isbn LIKE ?)`;
+  const params = [`%${search}%`, `%${search}%`];
 
-  if (category) {
-    sql += " AND category = ?"; // we add fixed SQL, never user input
-    params.push(category);
-  }
+  if (category) { sql += ' AND b.category = ?'; params.push(category); }
+  if (author) { sql += ' AND a.name LIKE ?'; params.push(`%${author}%`); }
+  if (publisher) { sql += ' AND p.name LIKE ?'; params.push(`%${publisher}%`); }
 
-  const [rows] = await db.query(sql + " ORDER BY title", params);
+  const [rows] = await db.query(sql + ' ORDER BY b.title', params);
   return rows;
 };
 

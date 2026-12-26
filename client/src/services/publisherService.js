@@ -1,9 +1,10 @@
 import { API } from './api';
+import { authHeaders } from './authHeaders';
 
 // One helper for all calls: sends JSON and shows the API's own error message
 async function request(path, options = {}) {
   const res = await fetch(`${API}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
     ...options,
   });
   if (res.status === 204) return null;   // delete succeeded, no body

@@ -26,7 +26,7 @@ export default function BookDetails() {
       .then((b) => {
         setBook(b);
 
-        getBooks('', b.category)
+        getBooks({ category: b.category })
           .then((items) =>
             setRelated(
               items.filter((x) => String(x.bookId) !== String(id)).slice(0, 4)
@@ -107,20 +107,6 @@ export default function BookDetails() {
               <div>
                 <dt>Published</dt>
                 <dd>{book.publicationYear}</dd>
-              </div>
-            </dl>
-          </div>
-
-
-            <dl className="md-facts">
-              <div>
-                <dt>ISBN</dt>
-                <dd>{book.isbn}</dd>
-              </div>
-
-              <div>
-                <dt>Publisher</dt>
-                <dd>{book.publisherName}</dd>
               </div>
             </dl>
           </div>
