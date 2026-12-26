@@ -51,3 +51,5 @@ WHERE (b.isbn, a.name) IN (
  ('9780345384560','Karen Armstrong'),('9780061660184','Huston Smith'),('9780060652920','C. S. Lewis'),
  ('9781501121470','Tim Marshall'),('9780812982220','Robert D. Kaplan'),('9780060931803','Simon Winchester'));
  UPDATE Books SET stock_quantity = 4 WHERE title = 'Refactoring';
+
+ UPDATE Users SET role = 'admin' WHERE email = 'hesham@gmail.com';
