@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getPublishers, createBook, updateBook, getAuthors, getBook } from '../../services/bookService';
 import { CATEGORIES } from '../../services/categories';
 
-const empty = { isbn: '', title: '', category: '', price: '', stock: '', publisherId: '', publicationYear: '' };
+const empty = { isbn: '', title: '', category: '', price: '', stock: '', threshold: '', publisherId: '', publicationYear: '' };
 
 // Returns an error message, or '' if everything is valid. Mirrors the server's rules.
 const validate = (f) => {
@@ -20,6 +20,8 @@ const validate = (f) => {
   if (f.price === '' || Number.isNaN(price) || price < 0) return 'Price must be 0 or more';
   if (f.stock === '' || !Number.isInteger(stock) || stock < 0)
     return 'Stock must be a whole number, 0 or more';
+  if (f.threshold === '' || !Number.isInteger(Number(f.threshold)) || Number(f.threshold) < 0)
+    return 'Minimum stock must be a whole number, 0 or more';
   if (!f.publisherId) return 'Choose a publisher';
   return '';
 };
@@ -68,6 +70,7 @@ export default function BookForm({ book, onSaved }) {
         category: form.category,
         price: Number(form.price),
         stock: Number(form.stock),
+        threshold: Number(form.threshold),
         publisherId: Number(form.publisherId),
         authorIds,
       };
@@ -99,6 +102,8 @@ export default function BookForm({ book, onSaved }) {
              placeholder="Price" value={form.price} onChange={handleChange} required />
       <input className="form-control mb-2" name="stock" type="number" min="0" step="1"
              placeholder="Stock" value={form.stock} onChange={handleChange} required />
+      <input className="form-control mb-2" name="threshold" type="number" min="0" step="1"
+             placeholder="Minimum stock (reorder threshold)" value={form.threshold} onChange={handleChange} required />
       <select className="form-select mb-2" name="publisherId"
               value={form.publisherId} onChange={handleChange} required>
         <option value="">Choose publisher</option>

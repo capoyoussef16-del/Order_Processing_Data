@@ -48,14 +48,14 @@ export default function BookList() {
             <table className="table table-striped">
         <thead>
           <tr>
-            <th>Title</th><th>ISBN</th><th>Category</th><th>Year</th><th>Price</th><th>Stock</th><th></th>
+            <th>Title</th><th>ISBN</th><th>Category</th><th>Year</th><th>Price</th><th>Stock</th><th>Min</th><th></th>
           </tr>
         </thead>
         <tbody>
           {books.map((b) => (
             <tr key={b.bookId}>
               <td>{b.title}</td><td>{b.isbn}</td><td>{b.category}</td><td>{b.publicationYear}</td>
-              <td>{b.price}</td><td>{b.stock}</td>
+              <td>{b.price}</td><td>{b.stock}</td><td>{b.threshold}</td>
               <td>
                 <button className="btn btn-sm btn-primary me-2" onClick={() => setEditing(b)}>Edit</button>
                 <button className="btn btn-sm btn-danger" onClick={() => handleDelete(b)}>Delete</button>
