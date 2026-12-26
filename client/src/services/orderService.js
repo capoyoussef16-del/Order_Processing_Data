@@ -27,7 +27,11 @@ async function orderRequest(path, options = {}) {
 }
 
 export function getOrders() {
-  return orderRequest('');
+  return orderRequest('').then((data) => data.items);
+}
+
+export function getOrder(orderId) {
+  return orderRequest(`/${orderId}`);
 }
 
 export function receiveOrder(orderId) {
