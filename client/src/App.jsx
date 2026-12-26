@@ -56,6 +56,7 @@ export default function App() {
           <Route path="publishers" element={<PublisherList />} />
           <Route path="orders" element={<OrderList />} />
           <Route path="orders/:id" element={<OrderDetails />} />
+          <Route path="reports" element={<Reports />} />
         </Route>
       </Route>
 
