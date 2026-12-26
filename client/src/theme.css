@@ -144,8 +144,10 @@ a { color: var(--md-primary); }
   background: linear-gradient(160deg, hsl(var(--hue) 32% 36%), hsl(calc(var(--hue) + 30) 32% 22%));  color: #fff; font-weight: 500; font-size: 1.15rem; line-height: 1.25;
   box-shadow: var(--md-shadow-1);
 }
-.md-cover-sm { aspect-ratio: 3 / 2; border-radius: 0; box-shadow: none; font-size: .95rem; }
+.md-cover-img { padding: 0; background: var(--md-surface-container); overflow: hidden; }
+.md-cover-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 
+.md-cover-sm { aspect-ratio: 3 / 4; border-radius: 0; box-shadow: none; font-size: .95rem; }
 .md-title { font-size: 2.25rem; font-weight: 400; }
 .md-subtitle { color: var(--md-on-surface-variant); font-size: 1.1rem; }
 .md-price { font-size: 1.75rem; font-weight: 500; color: var(--md-primary); }

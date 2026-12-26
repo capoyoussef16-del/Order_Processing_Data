@@ -1,0 +1,1 @@
+export const CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography'];

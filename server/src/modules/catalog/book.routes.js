@@ -1,13 +1,11 @@
 const router = require('express').Router();
 const controller = require('./book.controller');
+const requireAdmin = require('../../middleware/requireAdmin');
 
-router.get('/', controller.list);   // public: customers browse books
-router.get('/:id', controller.getOne);
+router.get('/', controller.list);        // public: customers browse
+router.get('/:id', controller.getOne);   // public
+router.post('/', requireAdmin, controller.create);
+router.put('/:id', requireAdmin, controller.update);
+router.delete('/:id', requireAdmin, controller.remove);
 
 module.exports = router;
-
-router.post('/', controller.create);   // TODO: add admin auth before merging
-router.put('/:id', controller.update);   // TODO: add admin auth
-router.delete('/:id', controller.remove);   // TODO: add admin auth
-router.post('/', controller.create);      // TODO: add admin auth
-router.put('/:id', controller.update);    // TODO: add admin auth

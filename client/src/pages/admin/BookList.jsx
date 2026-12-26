@@ -45,22 +45,20 @@ export default function BookList() {
              value={search} onChange={(e) => setSearch(e.target.value)} />
       {error && <div className="alert alert-danger">{error}</div>}
       {loading && <p>Loading...</p>}
-      <table className="table table-striped">
+            <table className="table table-striped">
         <thead>
           <tr>
-            <th>Title</th><th>ISBN</th><th>Category</th><th>Price</th><th>Stock</th><th></th>
+            <th>Title</th><th>ISBN</th><th>Category</th><th>Year</th><th>Price</th><th>Stock</th><th></th>
           </tr>
         </thead>
         <tbody>
           {books.map((b) => (
             <tr key={b.bookId}>
-              <td>{b.title}</td><td>{b.isbn}</td><td>{b.category}</td>
+              <td>{b.title}</td><td>{b.isbn}</td><td>{b.category}</td><td>{b.publicationYear}</td>
               <td>{b.price}</td><td>{b.stock}</td>
               <td>
-                <button className="btn btn-sm btn-danger" onClick={() => handleDelete(b)}>
-                  Delete
-                </button>
                 <button className="btn btn-sm btn-primary me-2" onClick={() => setEditing(b)}>Edit</button>
+                <button className="btn btn-sm btn-danger" onClick={() => handleDelete(b)}>Delete</button>
               </td>
             </tr>
           ))}

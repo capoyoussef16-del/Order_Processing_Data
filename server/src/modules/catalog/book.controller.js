@@ -2,11 +2,15 @@ const service = require("./book.service");
 
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 
+const CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography'];
+
 const isValidBook = (b) =>
   isText(b.isbn) &&
   /^(\d{13}|\d{9}[\dX])$/.test(b.isbn) &&
   isText(b.title) &&
-  isText(b.category) &&
+  CATEGORIES.includes(b.category) &&
+  Number.isInteger(b.publicationYear) &&
+  b.publicationYear >= 1000 && b.publicationYear <= new Date().getFullYear() &&
   typeof b.price === "number" &&
   b.price >= 0 &&
   Number.isInteger(b.stock) &&
@@ -41,9 +45,9 @@ exports.create = async (req, res) => {
   const b = req.body || {};
   if (!isValidBook(b))
     return res.status(400).json({ error: "Invalid or missing book fields" });
-  if (b.authorIds !== undefined &&
-      !(Array.isArray(b.authorIds) && b.authorIds.every(Number.isInteger))) {
-    return res.status(400).json({ error: 'authorIds must be a list of numbers' });
+    if (!Array.isArray(b.authorIds) || b.authorIds.length === 0 ||
+      !b.authorIds.every(Number.isInteger)) {
+    return res.status(400).json({ error: 'A book needs at least one author' });
   }
   try {
     res.status(201).json(await service.createBook(b));
@@ -60,9 +64,10 @@ exports.create = async (req, res) => {
 exports.update = async (req, res) => {
   const b = req.body || {};
   if (!isValidBook(b)) return res.status(400).json({ error: 'Invalid or missing book fields' });
-  if (b.authorIds !== undefined &&
-      !(Array.isArray(b.authorIds) && b.authorIds.every(Number.isInteger))) {
-    return res.status(400).json({ error: 'authorIds must be a list of numbers' });
+    if (b.authorIds !== undefined &&
+      (!Array.isArray(b.authorIds) || b.authorIds.length === 0 ||
+       !b.authorIds.every(Number.isInteger))) {
+    return res.status(400).json({ error: 'A book needs at least one author' });
   }
   try {
     const book = await service.updateBook(req.params.id, b);
