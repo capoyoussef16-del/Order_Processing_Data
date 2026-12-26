@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getOrder } from '../../services/orderService';
+import { getOrders } from '../../services/orderService';
 
 export default function OrderDetails() {
   const { id } = useParams();   // the number in the address
@@ -8,7 +8,20 @@ export default function OrderDetails() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    getOrder(id).then(setOrder).catch((err) => setError(err.message));
+    getOrders()
+      .then((orders) => {
+        const foundOrder = orders.find(
+          (order) => String(order.orderId) === String(id)
+        );
+
+        if (!foundOrder) {
+          setError('Order not found.');
+          return;
+        }
+
+        setOrder(foundOrder);
+      })
+      .catch((err) => setError(err.message));
   }, [id]);
 
   const date = (d) => (d ? new Date(d).toLocaleString() : 'Not yet');
