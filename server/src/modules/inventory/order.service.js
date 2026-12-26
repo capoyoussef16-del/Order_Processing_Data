@@ -31,7 +31,7 @@ exports.receiveOrder = async (id) => {
       return order ? 'already_received' : 'not_found';
     }
     await conn.query(
-      "UPDATE PublisherOrders SET status = 'received', received_at = NOW() WHERE order_id = ?",
+      "UPDATE PublisherOrders SET status = 'Confirmed', received_at = NOW() WHERE order_id = ?",
       [id]);
     await conn.query(
       'UPDATE Books SET stock_quantity = stock_quantity + ? WHERE book_id = ?',
