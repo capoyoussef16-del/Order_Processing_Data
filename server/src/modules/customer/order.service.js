@@ -80,8 +80,9 @@ async function checkout(userId, paymentMethod) {
         await connection.query(
             `INSERT INTO Payments
              (order_id, amount, payment_method, payment_status)
-             VALUES (?, ?, ?, 'pending')`,
-            [orderId, totalAmount, paymentMethod]
+             VALUES (?, ?, ?, ?)`,
+            // reports count only paid orders; cash is not collected yet
+            [orderId, totalAmount, paymentMethod, paymentMethod === 'card' ? 'paid' : 'pending']
         );
 
         // Clear the cart
@@ -154,6 +155,7 @@ async function getOrderDetails(userId, orderId) {
     const [items] = await db.query(
         `SELECT
             Books.title,
+            Books.isbn,
             CustomerOrderItems.book_id,
             CustomerOrderItems.quantity,
             CustomerOrderItems.unit_price,

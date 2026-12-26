@@ -11,6 +11,10 @@ async function register(req, res) {
             });
         }
 
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ error: "Enter a valid email address" });
+        }
+
         if (password.length < 8) {
             return res.status(400).json({
                 error: 'Password must be at least 8 characters'
