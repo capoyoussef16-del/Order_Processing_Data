@@ -15,7 +15,9 @@ const isValidBook = (b) =>
   b.price >= 0 &&
   Number.isInteger(b.stock) &&
   b.stock >= 0 &&
-  Number.isInteger(b.publisherId);
+  Number.isInteger(b.publisherId) &&
+  Number.isInteger(b.threshold) &&
+  b.threshold >= 0;
 
 exports.list = async (req, res) => {
   try {
