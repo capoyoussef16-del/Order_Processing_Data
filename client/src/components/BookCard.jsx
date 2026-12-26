@@ -6,8 +6,7 @@ export default function BookCard({ book }) {
   const inStock = book.stock > 0;
   return (
     <div className="card h-100 md-card-link">
-      <BookCover title={book.title} className="md-cover-sm" />
-      <div className="card-body">
+        <BookCover title={book.title} isbn={book.isbn} className="md-cover-sm" />         <div className="card-body">
         <h5 className="card-title">
           <Link to={`/books/${book.bookId}`} className="stretched-link">{book.title}</Link>
         </h5>

@@ -32,7 +32,7 @@ export default function BookDetails() {
     <div className="container mt-4 mb-5">
       <Link to="/books" className="md-back"><span aria-hidden="true">←</span> Back to books</Link>
       <div className="row g-4 mt-1">
-        <div className="col-md-4 col-lg-3"><BookCover title={book.title} /></div>
+        <div className="col-md-4 col-lg-3"><BookCover title={book.title} isbn={book.isbn}  /></div>
         <div className="col-md-8 col-lg-9">
           <span className="md-chip md-chip-off me-2">{book.category}</span>
           <span className={`md-chip ${inStock ? 'md-chip-ok' : 'md-chip-off'}`}>
@@ -44,6 +44,7 @@ export default function BookDetails() {
           </p>
           <p className="md-price">${Number(book.price).toFixed(2)}</p>
             <div className="card md-facts-card">
+              <div><dt>Published</dt><dd>{book.publicationYear}</dd></div>
             <dl className="md-facts">
                 <div><dt>ISBN</dt><dd>{book.isbn}</dd></div>
                 <div><dt>Publisher</dt><dd>{book.publisherName}</dd></div>

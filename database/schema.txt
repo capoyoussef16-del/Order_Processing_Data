@@ -1,0 +1,134 @@
+DROP DATABASE IF EXISTS order_processing_system;
+CREATE DATABASE order_processing_system;
+USE order_processing_system;
+
+CREATE TABLE Publishers (
+  publisher_id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL UNIQUE,
+  email VARCHAR(150), phone VARCHAR(30), address VARCHAR(255)
+);
+CREATE TABLE Authors (
+  author_id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL
+);
+CREATE TABLE Books (
+  book_id INT AUTO_INCREMENT PRIMARY KEY,
+  isbn VARCHAR(13) NOT NULL UNIQUE,
+  title VARCHAR(200) NOT NULL,
+  publication_year SMALLINT NOT NULL CHECK (publication_year BETWEEN 1000 AND 2100),
+  category ENUM('Science','Art','Religion','History','Geography') NOT NULL, 
+  price DECIMAL(10,2) NOT NULL CHECK (price >= 0),
+  stock_quantity INT NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
+  reorder_threshold INT NOT NULL DEFAULT 5,
+  publisher_id INT NOT NULL,
+  FOREIGN KEY (publisher_id) REFERENCES Publishers(publisher_id)
+);
+CREATE TABLE BookAuthors (
+  book_id INT NOT NULL,
+  author_id INT NOT NULL,
+  PRIMARY KEY (book_id, author_id),
+  FOREIGN KEY (book_id) REFERENCES Books(book_id) ON DELETE CASCADE,
+  FOREIGN KEY (author_id) REFERENCES Authors(author_id)
+);
+CREATE TABLE PublisherOrders (
+  order_id INT AUTO_INCREMENT PRIMARY KEY,
+  publisher_id INT NOT NULL,
+  book_id INT NOT NULL,
+  quantity INT NOT NULL CHECK (quantity > 0),
+  status ENUM('pending','received') NOT NULL DEFAULT 'pending',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  received_at DATETIME NULL,
+  FOREIGN KEY (publisher_id) REFERENCES Publishers(publisher_id),
+  FOREIGN KEY (book_id) REFERENCES Books(book_id)
+);
+
+
+
+
+CREATE TRIGGER auto_reorder AFTER UPDATE ON Books
+FOR EACH ROW
+INSERT INTO PublisherOrders (publisher_id, book_id, quantity)
+SELECT NEW.publisher_id, NEW.book_id, 10 FROM DUAL
+WHERE NEW.stock_quantity <= NEW.reorder_threshold
+  AND NOT EXISTS (SELECT 1 FROM PublisherOrders
+                  WHERE book_id = NEW.book_id AND status = 'pending');
+
+
+
+
+
+
+-- Customer Schema:
+
+-- 1. Users: Authentication information
+CREATE TABLE Users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Customers: Customer profile information
+CREATE TABLE Customers (
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL UNIQUE,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    phone VARCHAR(30),
+    address VARCHAR(255),
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+);
+
+-- 3. Carts: One active cart per customer
+CREATE TABLE Carts (
+    cart_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL UNIQUE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES Customers(customer_id) ON DELETE CASCADE
+);
+
+-- 4. CartItems: Books inside a cart
+CREATE TABLE CartItems (
+    cart_id INT NOT NULL,
+    book_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    PRIMARY KEY (cart_id, book_id),
+    FOREIGN KEY (cart_id) REFERENCES Carts(cart_id) ON DELETE CASCADE,
+    FOREIGN KEY (book_id) REFERENCES Books(book_id)
+);
+
+-- 5. CustomerOrders: Customer purchases
+CREATE TABLE CustomerOrders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    status ENUM('pending', 'processing', 'shipped', 'delivered', 'cancelled')
+        NOT NULL DEFAULT 'pending',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES Customers(customer_id)
+);
+
+-- 6. CustomerOrderItems: Books belonging to an order
+CREATE TABLE CustomerOrderItems (
+    order_item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    book_id INT NOT NULL,
+    quantity INT NOT NULL CHECK (quantity > 0),
+    unit_price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES CustomerOrders(order_id),
+    FOREIGN KEY (book_id) REFERENCES Books(book_id)
+);
+
+-- 7. Payments: Payment information
+CREATE TABLE Payments (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL UNIQUE,
+    amount DECIMAL(10,2) NOT NULL,
+    payment_method ENUM('cash', 'card') NOT NULL,
+    payment_status ENUM('pending', 'paid', 'failed', 'refunded')
+        NOT NULL DEFAULT 'pending',
+    transaction_reference VARCHAR(255),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES CustomerOrders(order_id)
+);

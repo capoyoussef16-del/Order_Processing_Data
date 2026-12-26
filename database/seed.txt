@@ -1,0 +1,52 @@
+USE order_processing_system;
+
+INSERT INTO Publishers (name, address, phone) VALUES
+ ('Pearson','New York, USA','+1-212-555-0101'), ('O''Reilly Media','Sebastopol, USA','+1-707-555-0102'),
+ ('Addison-Wesley','Boston, USA','+1-617-555-0103'), ('Penguin','London, UK','+44-20-5550-0104'),
+ ('Bantam','New York, USA','+1-212-555-0105'), ('Ballantine','New York, USA','+1-212-555-0106'),
+ ('Harper','New York, USA','+1-212-555-0107'), ('HarperOne','San Francisco, USA','+1-415-555-0108'),
+ ('Farrar Straus and Giroux','New York, USA','+1-212-555-0109'), ('Phaidon','London, UK','+44-20-5550-0110'),
+ ('Workman','New York, USA','+1-212-555-0111'), ('W. W. Norton','New York, USA','+1-212-555-0112'),
+ ('Scribner','New York, USA','+1-212-555-0113'), ('Random House','New York, USA','+1-212-555-0114');
+
+INSERT INTO Authors (name) VALUES
+ ('Robert C. Martin'),('Martin Kleppmann'),('David Thomas'),('Andrew Hunt'),('Martin Fowler'),
+ ('James Clear'),('Daniel Kahneman'),('Stephen Hawking'),('Carl Sagan'),
+ ('Yuval Noah Harari'),('Jared Diamond'),('Anne Frank'),
+ ('E. H. Gombrich'),('John Berger'),('Austin Kleon'),
+ ('Karen Armstrong'),('Huston Smith'),('C. S. Lewis'),
+ ('Tim Marshall'),('Robert D. Kaplan'),('Simon Winchester');
+
+INSERT INTO Books (isbn, title, publication_year, category, price, stock_quantity, publisher_id) VALUES
+ ('9780132350884','Clean Code',2008,'Science',39.99,12,(SELECT publisher_id FROM Publishers WHERE name='Pearson')),
+ ('9781449373320','Designing Data-Intensive Applications',2017,'Science',45.50,8,(SELECT publisher_id FROM Publishers WHERE name='O''Reilly Media')),
+ ('9780135957059','The Pragmatic Programmer',2019,'Science',44.99,3,(SELECT publisher_id FROM Publishers WHERE name='Addison-Wesley')),
+ ('9780134757599','Refactoring',2018,'Science',47.99,15,(SELECT publisher_id FROM Publishers WHERE name='Addison-Wesley')),
+ ('9780735211292','Atomic Habits',2018,'Science',16.99,30,(SELECT publisher_id FROM Publishers WHERE name='Penguin')),
+ ('9780374533557','Thinking, Fast and Slow',2011,'Science',17.99,4,(SELECT publisher_id FROM Publishers WHERE name='Farrar Straus and Giroux')),
+ ('9780553380163','A Brief History of Time',1988,'Science',15.99,11,(SELECT publisher_id FROM Publishers WHERE name='Bantam')),
+ ('9780345539434','Cosmos',1980,'Science',14.99,9,(SELECT publisher_id FROM Publishers WHERE name='Ballantine')),
+ ('9780062316097','Sapiens',2015,'History',18.99,20,(SELECT publisher_id FROM Publishers WHERE name='Harper')),
+ ('9780393317558','Guns, Germs, and Steel',1997,'History',17.95,0,(SELECT publisher_id FROM Publishers WHERE name='W. W. Norton')),
+ ('9780553296983','The Diary of a Young Girl',1947,'History',9.99,14,(SELECT publisher_id FROM Publishers WHERE name='Bantam')),
+ ('9780714832470','The Story of Art',1950,'Art',39.95,6,(SELECT publisher_id FROM Publishers WHERE name='Phaidon')),
+ ('9780140135152','Ways of Seeing',1972,'Art',12.99,10,(SELECT publisher_id FROM Publishers WHERE name='Penguin')),
+ ('9780761169253','Steal Like an Artist',2012,'Art',11.95,18,(SELECT publisher_id FROM Publishers WHERE name='Workman')),
+ ('9780345384560','A History of God',1993,'Religion',18.00,7,(SELECT publisher_id FROM Publishers WHERE name='Ballantine')),
+ ('9780061660184','The World''s Religions',1991,'Religion',19.99,9,(SELECT publisher_id FROM Publishers WHERE name='HarperOne')),
+ ('9780060652920','Mere Christianity',1952,'Religion',14.99,5,(SELECT publisher_id FROM Publishers WHERE name='HarperOne')),
+ ('9781501121470','Prisoners of Geography',2015,'Geography',17.99,13,(SELECT publisher_id FROM Publishers WHERE name='Scribner')),
+ ('9780812982220','The Revenge of Geography',2012,'Geography',18.00,2,(SELECT publisher_id FROM Publishers WHERE name='Random House')),
+ ('9780060931803','The Map That Changed the World',2001,'Geography',16.99,8,(SELECT publisher_id FROM Publishers WHERE name='Harper'));
+
+INSERT INTO BookAuthors (book_id, author_id)
+SELECT b.book_id, a.author_id FROM Books b JOIN Authors a
+WHERE (b.isbn, a.name) IN (
+ ('9780132350884','Robert C. Martin'),('9781449373320','Martin Kleppmann'),
+ ('9780135957059','David Thomas'),('9780135957059','Andrew Hunt'),('9780134757599','Martin Fowler'),
+ ('9780735211292','James Clear'),('9780374533557','Daniel Kahneman'),
+ ('9780553380163','Stephen Hawking'),('9780345539434','Carl Sagan'),
+ ('9780062316097','Yuval Noah Harari'),('9780393317558','Jared Diamond'),('9780553296983','Anne Frank'),
+ ('9780714832470','E. H. Gombrich'),('9780140135152','John Berger'),('9780761169253','Austin Kleon'),
+ ('9780345384560','Karen Armstrong'),('9780061660184','Huston Smith'),('9780060652920','C. S. Lewis'),
+ ('9781501121470','Tim Marshall'),('9780812982220','Robert D. Kaplan'),('9780060931803','Simon Winchester'));

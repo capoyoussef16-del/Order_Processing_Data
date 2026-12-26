@@ -53,6 +53,7 @@ export default function PublisherList() {
                value={form.phone || ''} onChange={handleChange} />
         <input className="form-control mb-2" name="address" placeholder="Address"
                value={form.address || ''} onChange={handleChange} />
+               
         <div>
           <button className="btn btn-primary me-2" type="submit">Save</button>
           {form.publisherId && (
