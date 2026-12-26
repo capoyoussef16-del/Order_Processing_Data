@@ -1,0 +1,245 @@
+-- Sample users, customers and sales for the demo. Load AFTER seed.txt (and the updated schema).
+-- Passwords: customers use Demo12345, admin uses Admin12345 (demo accounts only).
+USE order_processing_system;
+
+INSERT INTO Users (username, email, password_hash, role) VALUES
+ ('admin','admin@bookstore.test','$2b$10$BZoEIweTAzIKIMpxtSUL4.vb2QOD92R9E4u0K29QiTCCaa7ZJF22W','admin'),
+ ('sara','sara@example.com','$2b$10$gK5MBNsQuh.0nEmOqh4cyuIs9WwYm64T.dejSoUSbybRivsyDuKJ2','customer'),
+ ('omar','omar@example.com','$2b$10$gK5MBNsQuh.0nEmOqh4cyuIs9WwYm64T.dejSoUSbybRivsyDuKJ2','customer'),
+ ('nour','nour@example.com','$2b$10$gK5MBNsQuh.0nEmOqh4cyuIs9WwYm64T.dejSoUSbybRivsyDuKJ2','customer'),
+ ('youssef','youssef@example.com','$2b$10$gK5MBNsQuh.0nEmOqh4cyuIs9WwYm64T.dejSoUSbybRivsyDuKJ2','customer'),
+ ('mariam','mariam@example.com','$2b$10$gK5MBNsQuh.0nEmOqh4cyuIs9WwYm64T.dejSoUSbybRivsyDuKJ2','customer'),
+ ('kareem','kareem@example.com','$2b$10$gK5MBNsQuh.0nEmOqh4cyuIs9WwYm64T.dejSoUSbybRivsyDuKJ2','customer');
+
+INSERT INTO Customers (user_id, first_name, last_name, phone, address)
+SELECT user_id, CASE username WHEN 'sara' THEN 'Sara' WHEN 'omar' THEN 'Omar' WHEN 'nour' THEN 'Nour' WHEN 'youssef' THEN 'Youssef' WHEN 'mariam' THEN 'Mariam' WHEN 'kareem' THEN 'Kareem' END,
+  CASE username WHEN 'sara' THEN 'Ali' WHEN 'omar' THEN 'Hassan' WHEN 'nour' THEN 'Mahmoud' WHEN 'youssef' THEN 'Adel' WHEN 'mariam' THEN 'Samir' WHEN 'kareem' THEN 'Fathy' END,
+  CONCAT('+20-100-555-', LPAD(user_id, 4, '0')), CONCAT(user_id, ' Corniche Road, Alexandria, Egypt')
+FROM Users WHERE role = 'customer';
+
+-- order 1: sara, 3 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 98.97, 'processing', DATE_SUB(NOW(), INTERVAL 3 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'sara';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780132350884'), 2, (SELECT price FROM Books WHERE isbn='9780132350884')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780062316097'), 1, (SELECT price FROM Books WHERE isbn='9780062316097'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 98.97, 'card', 'paid', 'SIM-0001', DATE_SUB(NOW(), INTERVAL 3 DAY));
+
+-- order 2: sara, 12 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 93.49, 'shipped', DATE_SUB(NOW(), INTERVAL 12 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'sara';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9781449373320'), 1, (SELECT price FROM Books WHERE isbn='9781449373320')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780134757599'), 1, (SELECT price FROM Books WHERE isbn='9780134757599'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 93.49, 'card', 'paid', 'SIM-0002', DATE_SUB(NOW(), INTERVAL 12 DAY));
+
+-- order 3: sara, 30 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 45.97, 'delivered', DATE_SUB(NOW(), INTERVAL 30 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'sara';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780345539434'), 2, (SELECT price FROM Books WHERE isbn='9780345539434')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780553380163'), 1, (SELECT price FROM Books WHERE isbn='9780553380163'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 45.97, 'cash', 'paid', 'SIM-0003', DATE_SUB(NOW(), INTERVAL 30 DAY));
+
+-- order 4: sara, 58 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 55.93, 'delivered', DATE_SUB(NOW(), INTERVAL 58 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'sara';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780062316097'), 2, (SELECT price FROM Books WHERE isbn='9780062316097')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780393317558'), 1, (SELECT price FROM Books WHERE isbn='9780393317558'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 55.93, 'card', 'paid', 'SIM-0004', DATE_SUB(NOW(), INTERVAL 58 DAY));
+
+-- order 5: sara, 125 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 39.95, 'delivered', DATE_SUB(NOW(), INTERVAL 125 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'sara';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780714832470'), 1, (SELECT price FROM Books WHERE isbn='9780714832470'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 39.95, 'card', 'paid', 'SIM-0005', DATE_SUB(NOW(), INTERVAL 125 DAY));
+
+-- order 6: omar, 5 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 90.96, 'processing', DATE_SUB(NOW(), INTERVAL 5 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'omar';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780132350884'), 1, (SELECT price FROM Books WHERE isbn='9780132350884')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780735211292'), 3, (SELECT price FROM Books WHERE isbn='9780735211292'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 90.96, 'card', 'paid', 'SIM-0006', DATE_SUB(NOW(), INTERVAL 5 DAY));
+
+-- order 7: omar, 21 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 52.97, 'delivered', DATE_SUB(NOW(), INTERVAL 21 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'omar';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9781501121470'), 2, (SELECT price FROM Books WHERE isbn='9781501121470')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780060931803'), 1, (SELECT price FROM Books WHERE isbn='9780060931803'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 52.97, 'cash', 'paid', 'SIM-0007', DATE_SUB(NOW(), INTERVAL 21 DAY));
+
+-- order 8: omar, 47 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 37.99, 'delivered', DATE_SUB(NOW(), INTERVAL 47 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'omar';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780061660184'), 1, (SELECT price FROM Books WHERE isbn='9780061660184')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780345384560'), 1, (SELECT price FROM Books WHERE isbn='9780345384560'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 37.99, 'card', 'paid', 'SIM-0008', DATE_SUB(NOW(), INTERVAL 47 DAY));
+
+-- order 9: omar, 140 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 95.98, 'delivered', DATE_SUB(NOW(), INTERVAL 140 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'omar';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780134757599'), 2, (SELECT price FROM Books WHERE isbn='9780134757599'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 95.98, 'card', 'paid', 'SIM-0009', DATE_SUB(NOW(), INTERVAL 140 DAY));
+
+-- order 10: nour, 2 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 51.97, 'pending', DATE_SUB(NOW(), INTERVAL 2 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'nour';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780735211292'), 2, (SELECT price FROM Books WHERE isbn='9780735211292')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780374533557'), 1, (SELECT price FROM Books WHERE isbn='9780374533557'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 51.97, 'card', 'paid', 'SIM-0010', DATE_SUB(NOW(), INTERVAL 2 DAY));
+
+-- order 11: nour, 18 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 36.89, 'shipped', DATE_SUB(NOW(), INTERVAL 18 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'nour';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780140135152'), 1, (SELECT price FROM Books WHERE isbn='9780140135152')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780761169253'), 2, (SELECT price FROM Books WHERE isbn='9780761169253'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 36.89, 'card', 'paid', 'SIM-0011', DATE_SUB(NOW(), INTERVAL 18 DAY));
+
+-- order 12: nour, 66 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 33.98, 'delivered', DATE_SUB(NOW(), INTERVAL 66 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'nour';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780345539434'), 1, (SELECT price FROM Books WHERE isbn='9780345539434')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780062316097'), 1, (SELECT price FROM Books WHERE isbn='9780062316097'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 33.98, 'cash', 'paid', 'SIM-0012', DATE_SUB(NOW(), INTERVAL 66 DAY));
+
+-- order 13: youssef, 9 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 133.48, 'shipped', DATE_SUB(NOW(), INTERVAL 9 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'youssef';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780132350884'), 1, (SELECT price FROM Books WHERE isbn='9780132350884')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780134757599'), 1, (SELECT price FROM Books WHERE isbn='9780134757599')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9781449373320'), 1, (SELECT price FROM Books WHERE isbn='9781449373320'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 133.48, 'card', 'paid', 'SIM-0013', DATE_SUB(NOW(), INTERVAL 9 DAY));
+
+-- order 14: youssef, 35 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 29.98, 'delivered', DATE_SUB(NOW(), INTERVAL 35 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'youssef';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780060652920'), 2, (SELECT price FROM Books WHERE isbn='9780060652920'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 29.98, 'cash', 'paid', 'SIM-0014', DATE_SUB(NOW(), INTERVAL 35 DAY));
+
+-- order 15: youssef, 80 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 46.97, 'delivered', DATE_SUB(NOW(), INTERVAL 80 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'youssef';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780553380163'), 2, (SELECT price FROM Books WHERE isbn='9780553380163')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780345539434'), 1, (SELECT price FROM Books WHERE isbn='9780345539434'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 46.97, 'card', 'paid', 'SIM-0015', DATE_SUB(NOW(), INTERVAL 80 DAY));
+
+-- order 16: mariam, 7 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 56.97, 'processing', DATE_SUB(NOW(), INTERVAL 7 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'mariam';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780062316097'), 3, (SELECT price FROM Books WHERE isbn='9780062316097'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 56.97, 'card', 'paid', 'SIM-0016', DATE_SUB(NOW(), INTERVAL 7 DAY));
+
+-- order 17: mariam, 27 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 37.93, 'delivered', DATE_SUB(NOW(), INTERVAL 27 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'mariam';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780553296983'), 2, (SELECT price FROM Books WHERE isbn='9780553296983')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780393317558'), 1, (SELECT price FROM Books WHERE isbn='9780393317558'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 37.93, 'card', 'paid', 'SIM-0017', DATE_SUB(NOW(), INTERVAL 27 DAY));
+
+-- order 18: mariam, 52 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 52.94, 'delivered', DATE_SUB(NOW(), INTERVAL 52 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'mariam';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780714832470'), 1, (SELECT price FROM Books WHERE isbn='9780714832470')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780140135152'), 1, (SELECT price FROM Books WHERE isbn='9780140135152'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 52.94, 'cash', 'paid', 'SIM-0018', DATE_SUB(NOW(), INTERVAL 52 DAY));
+
+-- order 19: kareem, 14 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 35.99, 'shipped', DATE_SUB(NOW(), INTERVAL 14 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'kareem';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780812982220'), 1, (SELECT price FROM Books WHERE isbn='9780812982220')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9781501121470'), 1, (SELECT price FROM Books WHERE isbn='9781501121470'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 35.99, 'card', 'paid', 'SIM-0019', DATE_SUB(NOW(), INTERVAL 14 DAY));
+
+-- order 20: kareem, 41 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 61.98, 'delivered', DATE_SUB(NOW(), INTERVAL 41 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'kareem';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780735211292'), 1, (SELECT price FROM Books WHERE isbn='9780735211292')),
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780135957059'), 1, (SELECT price FROM Books WHERE isbn='9780135957059'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 61.98, 'card', 'paid', 'SIM-0020', DATE_SUB(NOW(), INTERVAL 41 DAY));
+
+-- order 21: kareem, 100 days ago
+INSERT INTO CustomerOrders (customer_id, total_amount, status, created_at)
+SELECT c.customer_id, 39.99, 'delivered', DATE_SUB(NOW(), INTERVAL 100 DAY)
+FROM Customers c JOIN Users u ON u.user_id = c.user_id WHERE u.username = 'kareem';
+SET @o = LAST_INSERT_ID();
+INSERT INTO CustomerOrderItems (order_id, book_id, quantity, unit_price) VALUES
+ (@o, (SELECT book_id FROM Books WHERE isbn='9780132350884'), 1, (SELECT price FROM Books WHERE isbn='9780132350884'));
+INSERT INTO Payments (order_id, amount, payment_method, payment_status, transaction_reference, created_at)
+VALUES (@o, 39.99, 'cash', 'paid', 'SIM-0021', DATE_SUB(NOW(), INTERVAL 100 DAY));

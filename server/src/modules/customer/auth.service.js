@@ -3,15 +3,18 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 
-async function register(firstName, lastName, email, password, phone, address) {
-    // Check if email already exists
+async function register(username, firstName, lastName, email, password, phone, address) {
+    // Check if the email or username is already used
     const [existing] = await db.query(
-        'SELECT user_id FROM Users WHERE email = ?',
-        [email]
+        'SELECT email, username FROM Users WHERE email = ? OR username = ?',
+        [email, username]
     );
 
-    if (existing.length > 0) {
+    if (existing.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
         throw new Error('Email already registered');
+    }
+    if (existing.length > 0) {
+        throw new Error('Username already taken');
     }
 
     // Hash password
@@ -24,28 +27,23 @@ async function register(firstName, lastName, email, password, phone, address) {
         await connection.beginTransaction();
 
         const [userResult] = await connection.query(
-            `INSERT INTO Users (email, password_hash, role)
-             VALUES (?, ?, 'customer')`,
-            [email, passwordHash]
+            `INSERT INTO Users (username, email, password_hash, role)
+             VALUES (?, ?, ?, 'customer')`,
+            [username, email, passwordHash]
         );
 
         await connection.query(
             `INSERT INTO Customers
              (user_id, first_name, last_name, phone, address)
              VALUES (?, ?, ?, ?, ?)`,
-            [
-                userResult.insertId,
-                firstName,
-                lastName,
-                phone || null,
-                address || null
-            ]
+            [userResult.insertId, firstName, lastName, phone, address]
         );
 
         await connection.commit();
 
         return {
             userId: userResult.insertId,
+            username,
             email
         };
 
@@ -58,11 +56,11 @@ async function register(firstName, lastName, email, password, phone, address) {
 }
 
 
-async function login(email, password) {
-    // Find user by email
+async function login(identifier, password) {
+    // The identifier can be the email or the username
     const [users] = await db.query(
-        'SELECT user_id, email, password_hash, role FROM Users WHERE email = ?',
-        [email]
+        'SELECT user_id, username, email, password_hash, role FROM Users WHERE email = ? OR username = ?',
+        [identifier, identifier]
     );
 
     if (users.length === 0) {
@@ -92,6 +90,7 @@ async function login(email, password) {
 
     return {
         userId: user.user_id,
+        username: user.username,
         email: user.email,
         role: user.role,
         token

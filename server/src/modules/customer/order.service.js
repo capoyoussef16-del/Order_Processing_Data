@@ -153,6 +153,7 @@ async function getOrderDetails(userId, orderId) {
 
     const [items] = await db.query(
         `SELECT
+            Books.isbn,
             Books.title,
             CustomerOrderItems.book_id,
             CustomerOrderItems.quantity,

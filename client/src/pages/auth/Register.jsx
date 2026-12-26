@@ -7,6 +7,7 @@ export default function Register() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
+    username: '',
     firstName: '',
     lastName: '',
     email: '',
@@ -88,6 +89,20 @@ export default function Register() {
           </div>
 
           <div className="auth-field">
+            <label htmlFor="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              placeholder="Choose a username"
+              pattern="[A-Za-z0-9_.\-]{3,50}"
+              title="3-50 characters: letters, numbers, dot, dash or underscore"
+              value={form.username}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="auth-field">
             <label htmlFor="email">Email address</label>
             <input
               id="email"
@@ -115,7 +130,7 @@ export default function Register() {
           </div>
 
           <div className="auth-field">
-            <label htmlFor="phone">Phone number <span>(optional)</span></label>
+            <label htmlFor="phone">Phone number</label>
             <input
               id="phone"
               name="phone"
@@ -123,17 +138,19 @@ export default function Register() {
               placeholder="Your phone number"
               value={form.phone}
               onChange={handleChange}
+              required
             />
           </div>
 
           <div className="auth-field">
-            <label htmlFor="address">Address <span>(optional)</span></label>
+            <label htmlFor="address">Shipping address</label>
             <input
               id="address"
               name="address"
-              placeholder="Your delivery address"
+              placeholder="Your shipping address"
               value={form.address}
               onChange={handleChange}
+              required
             />
           </div>
 
