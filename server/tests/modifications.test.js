@@ -175,3 +175,18 @@ test('a book that is only in a cart can be deleted', async () => {
   assert.equal((await call('DELETE', `/books/${spare.data.bookId}`, undefined, admin)).status, 204);
   assert.equal((await call('DELETE', `/books/${bookId}`, undefined, admin)).status, 409, 'ordered books stay');
 });
+
+test('only admins can list or add admins', async () => {
+  const added = { username: `a${run}`, email: `a${run}@test.com`, password: 'password123' };
+  assert.equal((await call('POST', '/admins', added)).status, 401);
+  assert.equal((await call('POST', '/admins', added, customer)).status, 403);
+  assert.equal((await call('GET', '/admins', undefined, customer)).status, 403);
+  assert.equal((await call('POST', '/admins', { ...added, password: 'short' }, admin)).status, 400);
+  assert.equal((await call('POST', '/admins', added, admin)).status, 201);
+  assert.equal((await call('POST', '/admins', added, admin)).status, 409);
+  const login = await call('POST', '/auth/login', added);
+  assert.equal(login.data.user.role, 'admin');
+  const list = await call('GET', '/admins', undefined, login.data.user.token);
+  assert.equal(list.status, 200);
+  assert.ok(list.data.items.every((a) => !('password_hash' in a)));
+});

@@ -179,6 +179,10 @@ export default function Checkout() {
               </div>
             )}
 
+            <div className="alert alert-info">
+              A payment is pending until the card details are validated, then it is marked paid.
+              No real money is charged.
+            </div>
 
             <button
               className="btn btn-danger w-100"

@@ -8,6 +8,7 @@ import AuthorList from './pages/admin/AuthorList';
 import OrderList from './pages/admin/OrderList';
 import OrderDetails from './pages/admin/OrderDetails';
 import Reports from './pages/admin/Reports';
+import AdminList from './pages/admin/AdminList';
 
 import BookBrowse from './pages/customer/BookBrowse';
 import BookDetails from './pages/customer/BookDetails';
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="orders" element={<OrderList />} />
           <Route path="orders/:id" element={<OrderDetails />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="admins" element={<AdminList />} />
         </Route>
       </Route>
 

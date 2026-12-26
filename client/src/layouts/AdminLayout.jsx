@@ -15,6 +15,7 @@ export default function AdminLayout() {
           <NavLink to="/admin/publishers" className={link}>Publishers</NavLink>
           <NavLink to="/admin/orders" className={link}>Orders</NavLink>
           <NavLink to="/admin/reports" className={link}>Reports</NavLink>
+          <NavLink to="/admin/admins" className={link}>Admins</NavLink>
         </nav>
         <button className="btn btn-secondary btn-sm ms-auto"
                 onClick={() => { logout(); navigate('/login'); }}>
