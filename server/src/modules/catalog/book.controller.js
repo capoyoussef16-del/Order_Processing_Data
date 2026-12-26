@@ -19,6 +19,14 @@ const isValidBook = (b) =>
   Number.isInteger(b.threshold) &&
   b.threshold >= 0;
 
+// Limits of the database columns
+const sizeError = (b) => {
+  if (b.title.trim().length > 200) return 'Title can be up to 200 characters';
+  if (b.price > 99999999.99) return 'Price is too large';
+  if (b.stock > 1000000 || b.threshold > 1000000) return 'Stock and minimum stock can be up to 1,000,000';
+  return '';
+};
+
 exports.list = async (req, res) => {
   try {
     const { search, category, author, publisher } = req.query;
@@ -47,6 +55,7 @@ exports.create = async (req, res) => {
   const b = req.body || {};
   if (!isValidBook(b))
     return res.status(400).json({ error: "Invalid or missing book fields" });
+  if (sizeError(b)) return res.status(400).json({ error: sizeError(b) });
     if (!Array.isArray(b.authorIds) || b.authorIds.length === 0 ||
       !b.authorIds.every(Number.isInteger)) {
     return res.status(400).json({ error: 'A book needs at least one author' });
@@ -66,6 +75,7 @@ exports.create = async (req, res) => {
 exports.update = async (req, res) => {
   const b = req.body || {};
   if (!isValidBook(b)) return res.status(400).json({ error: 'Invalid or missing book fields' });
+  if (sizeError(b)) return res.status(400).json({ error: sizeError(b) });
     if (b.authorIds !== undefined &&
       (!Array.isArray(b.authorIds) || b.authorIds.length === 0 ||
        !b.authorIds.every(Number.isInteger))) {

@@ -1,5 +1,6 @@
 
 const authService = require('./auth.service');
+const validateDetails = require('./details.validation');
 
 async function register(req, res) {
     try {
@@ -17,24 +18,25 @@ async function register(req, res) {
             });
         }
 
-        if (!/^\S+@\S+\.\S+$/.test(email)) {
-            return res.status(400).json({ error: 'Invalid email address' });
+        const detailsError = validateDetails({ firstName, lastName, email, phone, address });
+        if (detailsError) {
+            return res.status(400).json({ error: detailsError });
         }
 
-        if (password.length < 8) {
+        if (typeof password !== 'string' || password.length < 8 || !password.trim()) {
             return res.status(400).json({
-                error: 'Password must be at least 8 characters'
+                error: 'Password must be at least 8 characters, not only spaces'
             });
         }
 
         const user = await authService.register(
-            username.trim(),
-            firstName,
-            lastName,
-            email,
+            String(username).trim(),
+            String(firstName).trim(),
+            String(lastName).trim(),
+            String(email).trim(),
             password,
-            phone,
-            address
+            String(phone).trim(),
+            String(address).trim()
         );
 
         res.status(201).json({

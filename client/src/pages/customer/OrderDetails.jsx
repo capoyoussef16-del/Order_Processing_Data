@@ -50,7 +50,6 @@ export default function OrderDetails() {
 
       <div className="d-flex justify-content-between align-items-center mt-4 mb-3">
         <h2>Order #{order.order_id}</h2>
-        <span className="badge bg-secondary">{order.status}</span>
       </div>
 
       <div className="card p-4 mb-4">
@@ -60,7 +59,7 @@ export default function OrderDetails() {
           {new Date(order.created_at).toLocaleString()}
         </p>
         <p className="mb-2">
-          <strong>Payment Method:</strong> {order.payment_method}
+          <strong>Payment Method:</strong> {order.payment_method === 'gift_card' ? 'Gift card' : 'Credit card'}
         </p>
         <p className="mb-0">
           <strong>Payment Status:</strong> {order.payment_status}

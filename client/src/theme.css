@@ -188,3 +188,10 @@ a { color: var(--md-primary); }
   background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
   color: var(--md-on-surface);
 }
+/* Eye button inside password boxes */
+.password-field { position: relative; }
+.password-field input { width: 100%; padding-right: 48px !important; }
+.password-eye {
+  position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
+  display: flex; padding: 4px; border: 0; background: none; color: #888; cursor: pointer;
+}

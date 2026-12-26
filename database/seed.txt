@@ -1,13 +1,13 @@
 USE order_processing_system;
 
 INSERT INTO Publishers (name, address, phone) VALUES
- ('Pearson','New York, USA','+1-212-555-0101'), ('O''Reilly Media','Sebastopol, USA','+1-707-555-0102'),
- ('Addison-Wesley','Boston, USA','+1-617-555-0103'), ('Penguin','London, UK','+44-20-5550-0104'),
- ('Bantam','New York, USA','+1-212-555-0105'), ('Ballantine','New York, USA','+1-212-555-0106'),
- ('Harper','New York, USA','+1-212-555-0107'), ('HarperOne','San Francisco, USA','+1-415-555-0108'),
- ('Farrar Straus and Giroux','New York, USA','+1-212-555-0109'), ('Phaidon','London, UK','+44-20-5550-0110'),
- ('Workman','New York, USA','+1-212-555-0111'), ('W. W. Norton','New York, USA','+1-212-555-0112'),
- ('Scribner','New York, USA','+1-212-555-0113'), ('Random House','New York, USA','+1-212-555-0114');
+ ('Pearson','New York, USA','+12125550101'), ('O''Reilly Media','Sebastopol, USA','+17075550102'),
+ ('Addison-Wesley','Boston, USA','+16175550103'), ('Penguin','London, UK','+442055500104'),
+ ('Bantam','New York, USA','+12125550105'), ('Ballantine','New York, USA','+12125550106'),
+ ('Harper','New York, USA','+12125550107'), ('HarperOne','San Francisco, USA','+14155550108'),
+ ('Farrar Straus and Giroux','New York, USA','+12125550109'), ('Phaidon','London, UK','+442055500110'),
+ ('Workman','New York, USA','+12125550111'), ('W. W. Norton','New York, USA','+12125550112'),
+ ('Scribner','New York, USA','+12125550113'), ('Random House','New York, USA','+12125550114');
 
 INSERT INTO Authors (name) VALUES
  ('Robert C. Martin'),('Martin Kleppmann'),('David Thomas'),('Andrew Hunt'),('Martin Fowler'),

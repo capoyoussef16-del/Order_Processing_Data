@@ -9,7 +9,7 @@ const db = require('../src/config/db');
 const API = `http://localhost:${process.env.PORT || 5000}/api`;
 const admin = jwt.sign({ role: 'admin' }, process.env.JWT_SECRET);
 const run = String(Date.now());
-const user = { username: `t${run}`, firstName: 'Test', lastName: 'User', phone: '0100', address: 'Alex', email: `t${run}@test.com`, password: 'password123' };
+const user = { username: `t${run}`, firstName: 'Test', lastName: 'User', phone: '01001234567', address: 'Alex', email: `t${run}@test.com`, password: 'password123' };
 const book = { isbn: run.slice(-13), title: `Test ${run}`, category: 'Art', publicationYear: 2000,
   price: 10, stock: 9, threshold: 5 };
 let customer, bookId, authorName, publisherName, orderId;
@@ -38,6 +38,14 @@ test('empty bodies give 400', async () => {
 });
 test('bad email is rejected', async () => {
   assert.equal((await call('POST', '/auth/register', { ...user, email: 'bad' })).status, 400);
+});
+test('bad names, phones and emails are rejected', async () => {
+  const bad = [{ firstName: 'J0hn' }, { firstName: 'A' }, { lastName: '---' }, { phone: 'abc' },
+    { phone: '123' }, { email: 'a@@b.com' }, { email: 'a..b@x.com' }, { email: 'a@x.1' }];
+  for (const change of bad) {
+    const res = await call('POST', '/auth/register', { ...user, ...change });
+    assert.equal(res.status, 400, JSON.stringify(change));
+  }
 });
 test('register and login', async () => {
   assert.equal((await call('POST', '/auth/register', user)).status, 201);
@@ -94,6 +102,7 @@ test('cart rejects invalid quantities', async () => {
   }
 });
 test('card details are validated', async () => {
+  await call('POST', '/cart/items', { bookId, quantity: 1 }, customer);
   const bad = [
     {},
     { cardNumber: '4242424242424241', expiry: '12/30' },
@@ -109,11 +118,60 @@ test('card details are validated', async () => {
 });
 test('checkout: empty body, card paid, stock deducted, ISBN shown', async () => {
   assert.equal((await call('POST', '/orders/checkout', undefined, customer)).status, 400);
-  await call('POST', '/cart/items', { bookId, quantity: 2 }, customer);
+  await call('POST', '/cart/items', { bookId, quantity: 1 }, customer);   // 1 already in the cart
   const res = await call('POST', '/orders/checkout', { paymentMethod: 'card', cardNumber: '4242 4242 4242 4242', expiry: '12/30' }, customer);
   assert.equal(res.status, 201);
   const { data } = await call('GET', `/orders/${res.data.orderId}`, undefined, customer);
   assert.equal(data.payment_status, 'paid');
   assert.equal(data.items[0].isbn, book.isbn);
   assert.equal((await call('GET', `/books/${bookId}`)).data.stock, 12);
+});
+
+test('gift card: must be 12 letters or numbers, then marked paid', async () => {
+  await call('POST', '/cart/items', { bookId, quantity: 1 }, customer);
+  for (const giftCardCode of [undefined, 'ABC123', 'ABCD1234EFG', 'ABCD1234EFGH5', 'ABCD-234EFGH', 123456789012]) {
+    const res = await call('POST', '/orders/checkout', { paymentMethod: 'gift_card', giftCardCode }, customer);
+    assert.equal(res.status, 400, JSON.stringify(giftCardCode));
+    assert.match(res.data.error, /gift card/i);
+  }
+  assert.equal((await call('GET', `/books/${bookId}`)).data.stock, 12, 'rejected payment keeps stock');
+  const res = await call('POST', '/orders/checkout', { paymentMethod: 'gift_card', giftCardCode: 'ABCD1234EFGH' }, customer);
+  assert.equal(res.status, 201);
+  const { data } = await call('GET', `/orders/${res.data.orderId}`, undefined, customer);
+  assert.equal(data.payment_method, 'gift_card');
+  assert.equal(data.payment_status, 'paid');
+});
+
+test('publishers cannot share a name, email or phone', async () => {
+  const first = { name: `P${run}`, email: `p${run}@test.com`, phone: `+20 ${run.slice(-10)}` };
+  assert.equal((await call('POST', '/publishers', first, admin)).status, 201);
+  const other = { name: `Q${run}`, email: `q${run}@test.com`, phone: '' };
+  for (const [change, field] of [[{ name: first.name }, 'name'], [{ email: first.email }, 'email'],
+    [{ phone: first.phone.replace(' ', '-') }, 'phone']]) {
+    const res = await call('POST', '/publishers', { ...other, ...change }, admin);
+    assert.equal(res.status, 409, field);
+    assert.match(res.data.error, new RegExp(field));
+  }
+  assert.equal((await call('POST', '/publishers', { ...other, phone: 'abc' }, admin)).status, 400);
+});
+
+test('blank, over-long and duplicate values are refused clearly', async () => {
+  const person = { ...user, username: `z${run}`, email: `z${run}@test.com` };
+  for (const change of [{ address: '   ' }, { address: 'a'.repeat(256) }, { password: '        ' }, { password: 12345678 }]) {
+    assert.equal((await call('POST', '/auth/register', { ...person, ...change })).status, 400, JSON.stringify(change));
+  }
+  for (const change of [{ title: 'x'.repeat(201) }, { price: 1e12 }, { stock: 1e10 }]) {
+    assert.equal((await call('POST', '/books', { ...book, ...change }, admin)).status, 400, Object.keys(change)[0]);
+  }
+  for (const name of ['123', 'x'.repeat(151), ' ']) {
+    assert.equal((await call('POST', '/authors', { name }, admin)).status, 400, name);
+  }
+  assert.equal((await call('POST', '/authors', { name: authorName }, admin)).status, 409);
+});
+test('a book that is only in a cart can be deleted', async () => {
+  const spare = await call('POST', '/books', { ...book, isbn: `9${run.slice(-12)}` }, admin);
+  assert.equal(spare.status, 201);
+  await call('POST', '/cart/items', { bookId: spare.data.bookId, quantity: 1 }, customer);
+  assert.equal((await call('DELETE', `/books/${spare.data.bookId}`, undefined, admin)).status, 204);
+  assert.equal((await call('DELETE', `/books/${bookId}`, undefined, admin)).status, 409, 'ordered books stay');
 });

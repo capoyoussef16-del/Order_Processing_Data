@@ -1,7 +1,8 @@
 
 const db = require('../../config/db');
+const validatePayment = require('./payment.validation');
 
-async function checkout(userId, paymentMethod) {
+async function checkout(userId, paymentMethod, details) {
     const connection = await db.getConnection();
 
     try {
@@ -76,13 +77,26 @@ async function checkout(userId, paymentMethod) {
             );
         }
 
-        // Record the payment
-        await connection.query(
+        // Every payment starts as pending
+        const [paymentResult] = await connection.query(
             `INSERT INTO Payments
              (order_id, amount, payment_method, payment_status)
-             VALUES (?, ?, ?, ?)`,
-            // reports count only paid orders; cash is not collected yet
-            [orderId, totalAmount, paymentMethod, paymentMethod === 'card' ? 'paid' : 'pending']
+             VALUES (?, ?, ?, 'pending')`,
+            [orderId, totalAmount, paymentMethod]
+        );
+
+        // Validate the details. An error here rolls back the whole order.
+        const paymentError = validatePayment(paymentMethod, details);
+        if (paymentError) {
+            const err = new Error(paymentError);
+            err.name = 'PaymentError';
+            throw err;
+        }
+
+        // Details accepted: the payment is now paid
+        await connection.query(
+            "UPDATE Payments SET payment_status = 'paid' WHERE payment_id = ?",
+            [paymentResult.insertId]
         );
 
         // Clear the cart
@@ -116,7 +130,6 @@ async function getOrders(userId) {
         `SELECT
             CustomerOrders.order_id,
             CustomerOrders.total_amount,
-            CustomerOrders.status,
             CustomerOrders.created_at
          FROM CustomerOrders
          JOIN Customers
@@ -134,7 +147,6 @@ async function getOrderDetails(userId, orderId) {
         `SELECT
             CustomerOrders.order_id,
             CustomerOrders.total_amount,
-            CustomerOrders.status,
             CustomerOrders.created_at,
             Payments.payment_method,
             Payments.payment_status

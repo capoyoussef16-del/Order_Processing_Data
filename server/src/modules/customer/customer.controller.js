@@ -1,4 +1,5 @@
 const customerService = require('./customer.service');
+const validateDetails = require('./details.validation');
 
 async function getProfile(req, res) {
     try {
@@ -26,12 +27,14 @@ async function updateProfile(req, res) {
             });
         }
 
-        if (!/^\S+@\S+\.\S+$/.test(email)) {
-            return res.status(400).json({ error: 'Invalid email address' });
+        const detailsError = validateDetails({ firstName, lastName, email, phone, address });
+        if (detailsError) {
+            return res.status(400).json({ error: detailsError });
         }
 
         const profile = await customerService.updateProfile(req.user.userId, {
-            username: username.trim(), email, firstName, lastName, phone, address
+            username: String(username).trim(), email: String(email).trim(), firstName: String(firstName).trim(),
+            lastName: String(lastName).trim(), phone: String(phone).trim(), address: String(address).trim()
         });
 
         res.json({
@@ -57,9 +60,9 @@ async function changePassword(req, res) {
             });
         }
 
-        if (newPassword.length < 8) {
+        if (typeof newPassword !== 'string' || newPassword.length < 8 || !newPassword.trim()) {
             return res.status(400).json({
-                error: 'New password must be at least 8 characters'
+                error: 'New password must be at least 8 characters, not only spaces'
             });
         }
 

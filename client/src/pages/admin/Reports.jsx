@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { CATEGORIES } from '../../services/categories';
+import { authHeaders } from '../../services/authHeaders';
 
 const API = `${(import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/(api\/?)?$/, '')}/api`;
 
@@ -20,38 +22,11 @@ const LABELS = {
 };
 
 export default function Reports() {
-  const [token, setToken] = useState(() => localStorage.getItem('token'));
   const [name, setName] = useState('sales');
   const [filters, setFilters] = useState({});
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    setToken(null);
-    setRows(null);
-  };
-
-  async function login(e) {
-    e.preventDefault();
-    setError('');
-    const body = Object.fromEntries(new FormData(e.target));
-    try {
-      const res = await fetch(`${API}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      const found = data.user?.token;
-      if (!res.ok || !found) return setError(data.error || data.message || 'Login failed');
-      localStorage.setItem('token', found);
-      setToken(found);
-    } catch {
-      setError('Cannot reach the server');
-    }
-  }
 
   async function run(e) {
     e.preventDefault();
@@ -62,10 +37,9 @@ export default function Reports() {
     REPORTS[name].fields.forEach((f) => filters[f] && query.set(f, filters[f].trim()));
     try {
       const res = await fetch(`${API}/reports/${name}?${query}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: authHeaders(),
       });
       const data = await res.json();
-      if (res.status === 401) logout();
       if (!res.ok) return setError(data.error || 'Could not load report');
       const list = data.items ?? [data];
       setRows(name === 'sales' && data.orderCount === 0 ? [] : list);
@@ -78,25 +52,11 @@ export default function Reports() {
 
   const alert = error && <div className="alert alert-danger">{error}</div>;
 
-  if (!token) {
-    return (
-      <form onSubmit={login} style={{ maxWidth: 320 }}>
-        <h2>Admin login</h2>
-        {alert}
-        <input className="form-control mb-2" name="email" type="email" placeholder="Email" required />
-        <input className="form-control mb-2" name="password" type="password" placeholder="Password" required />
-        <button className="btn btn-primary">Log in</button>
-      </form>
-    );
-  }
-
   return (
-    <div>
-      <div className="d-flex justify-content-between mb-3">
-        <h2>Reports</h2>
-        <button className="btn btn-outline-secondary btn-sm" onClick={logout}>Log out</button>
-      </div>
-      <form onSubmit={run} className="row g-2 align-items-end mb-3">
+    <div className="container mt-4">
+      <h2>Reports</h2>
+      <form onSubmit={run} className="card card-body mb-3">
+        <div className="row g-2 align-items-end">
         <label className="col-md-4">
           Report
           <select className="form-select" value={name} disabled={loading}
@@ -109,14 +69,23 @@ export default function Reports() {
           return (
             <label className="col-md-2" key={f}>
               {LABELS[f]}
-              <input className="form-control" type={isDate ? 'date' : 'text'} value={filters[f] || ''}
-                required={name !== 'top-books' || !isDate}
-                onChange={(e) => setFilters({ ...filters, [f]: e.target.value })} />
+              {f === 'category' ? (
+                <select className="form-select" value={filters.category || ''} required
+                  onChange={(e) => setFilters({ ...filters, category: e.target.value })}>
+                  <option value="">Choose category</option>
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              ) : (
+                <input className="form-control" type={isDate ? 'date' : 'text'} value={filters[f] || ''}
+                  required={name !== 'top-books' || !isDate}
+                  onChange={(e) => setFilters({ ...filters, [f]: e.target.value })} />
+              )}
             </label>
           );
         })}
-        <div className="col-auto">
+        <div className="col-auto" style={{ marginBottom: 6 }}>
           <button className="btn btn-primary" disabled={loading}>{loading ? 'Loading…' : 'Run'}</button>
+        </div>
         </div>
       </form>
       {alert}

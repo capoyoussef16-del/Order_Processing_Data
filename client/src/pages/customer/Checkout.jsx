@@ -8,9 +8,10 @@ export default function Checkout() {
   const { cart, loading, refreshCart } = useCart();
   const navigate = useNavigate();
 
-  const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [paymentMethod, setPaymentMethod] = useState('card');
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
+  const [giftCardCode, setGiftCardCode] = useState('');
   const [error, setError] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
 
@@ -26,7 +27,7 @@ export default function Checkout() {
     try {
       const result = await checkout(
         paymentMethod,
-        paymentMethod === 'card' ? { cardNumber, expiry } : {}
+        paymentMethod === 'card' ? { cardNumber, expiry } : { giftCardCode }
       );
 
       await refreshCart();
@@ -110,22 +111,6 @@ export default function Checkout() {
               <input
                 className="form-check-input"
                 type="radio"
-                id="cash"
-                name="paymentMethod"
-                value="cash"
-                checked={paymentMethod === 'cash'}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-              />
-
-              <label className="form-check-label" htmlFor="cash">
-                Cash
-              </label>
-            </div>
-
-            <div className="form-check mb-4">
-              <input
-                className="form-check-input"
-                type="radio"
                 id="card"
                 name="paymentMethod"
                 value="card"
@@ -134,7 +119,23 @@ export default function Checkout() {
               />
 
               <label className="form-check-label" htmlFor="card">
-                Card
+                Credit card
+              </label>
+            </div>
+
+            <div className="form-check mb-4">
+              <input
+                className="form-check-input"
+                type="radio"
+                id="giftCard"
+                name="paymentMethod"
+                value="gift_card"
+                checked={paymentMethod === 'gift_card'}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+              />
+
+              <label className="form-check-label" htmlFor="giftCard">
+                Gift card
               </label>
             </div>
 
@@ -163,10 +164,21 @@ export default function Checkout() {
               </div>
             )}
 
-            <div className="alert alert-info">
-              Card payments are recorded as paid, cash as pending.
-              No actual card transaction is processed.
-            </div>
+            {paymentMethod === 'gift_card' && (
+              <div className="mb-3">
+                <label className="form-label" htmlFor="giftCardCode">Gift card code</label>
+                <input
+                  className="form-control"
+                  id="giftCardCode"
+                  placeholder="12 letters or numbers"
+                  autoComplete="off"
+                  maxLength={12}
+                  value={giftCardCode}
+                  onChange={(e) => setGiftCardCode(e.target.value)}
+                />
+              </div>
+            )}
+
 
             <button
               className="btn btn-danger w-100"

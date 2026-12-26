@@ -25,7 +25,7 @@ export default function OrderDetails() {
           <p>Quantity: {order.quantity}</p>
           <p>Status: {order.status}</p>
           <p>Created: {date(order.createdAt)}</p>
-          <p>Received: {date(order.receivedAt)}</p>
+          <p>Confirmed: {date(order.receivedAt)}</p>
         </div>
       )}
     </div>

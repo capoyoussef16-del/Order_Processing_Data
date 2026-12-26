@@ -61,7 +61,6 @@ export default function OrderHistory() {
                 <th>Order ID</th>
                 <th>Date</th>
                 <th>Total</th>
-                <th>Status</th>
                 <th>Details</th>
               </tr>
             </thead>
@@ -77,12 +76,6 @@ export default function OrderHistory() {
 
                   <td>
                     ${Number(order.total_amount).toFixed(2)}
-                  </td>
-
-                  <td>
-                    <span className="badge bg-secondary">
-                      {order.status}
-                    </span>
                   </td>
 
                   <td>

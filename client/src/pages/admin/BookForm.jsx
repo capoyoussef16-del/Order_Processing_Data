@@ -14,6 +14,9 @@ const validate = (f) => {
   if (!/^(\d{13}|\d{9}[\dX])$/.test(String(f.isbn).trim()))
     return 'ISBN must be 13 digits, or 10 characters (the last may be X)';
   if (!String(f.title).trim()) return 'Title is required';
+  if (String(f.title).trim().length > 200) return 'Title can be up to 200 characters';
+  if (price > 99999999.99) return 'Price is too large';
+  if (stock > 1000000 || Number(f.threshold) > 1000000) return 'Stock and minimum stock can be up to 1,000,000';
   if (!Number.isInteger(year) || year < 1000 || year > thisYear)
     return `Publication year must be a whole number between 1000 and ${thisYear}`;
   if (!CATEGORIES.includes(f.category)) return 'Choose a category';
@@ -91,7 +94,7 @@ export default function BookForm({ book, onSaved }) {
       {error && <div className="alert alert-danger">{error}</div>}
       <input className="form-control mb-2" name="isbn" placeholder="ISBN (10 or 13 digits)"
              value={form.isbn} onChange={handleChange} required />
-      <input className="form-control mb-2" name="title" placeholder="Title"
+      <input className="form-control mb-2" name="title" placeholder="Title" maxLength={200}
              value={form.title} onChange={handleChange} required />
    <input className="form-control mb-2" name="publicationYear" type="number" min="1000"
        max={new Date().getFullYear()} placeholder="Publication year"

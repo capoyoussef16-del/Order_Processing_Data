@@ -45,13 +45,13 @@ export default function PublisherList() {
 
       <form onSubmit={handleSubmit} className="card card-body mb-3">
         <h5>{form.publisherId ? 'Edit publisher' : 'Add publisher'}</h5>
-        <input className="form-control mb-2" name="name" placeholder="Name"
+        <input className="form-control mb-2" name="name" placeholder="Name" maxLength={150}
                value={form.name} onChange={handleChange} required />
         <input className="form-control mb-2" name="email" placeholder="Email"
                value={form.email || ''} onChange={handleChange} />
         <input className="form-control mb-2" name="phone" placeholder="Phone"
                value={form.phone || ''} onChange={handleChange} />
-        <input className="form-control mb-2" name="address" placeholder="Address"
+        <input className="form-control mb-2" name="address" placeholder="Address" maxLength={255}
                value={form.address || ''} onChange={handleChange} />
                
         <div>

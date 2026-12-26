@@ -1,7 +1,7 @@
 const db = require('../../config/db');
 
-// A sale = a paid order that was not cancelled
-const SOLD = "p.payment_status = 'paid' AND co.status <> 'cancelled'";
+// A sale = a paid order
+const SOLD = "p.payment_status = 'paid'";
 
 exports.sales = async (from, to) => {
   const [[row]] = await db.query(

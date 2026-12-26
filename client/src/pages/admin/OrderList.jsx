@@ -13,8 +13,8 @@ export default function OrderList() {
       .catch((err) => setError(err.message));
   }, [reload]);
 
-  const handleReceive = async (o) => {
-    if (!window.confirm(`Receive ${o.quantity} copies of "${o.book}"?`)) return;
+  const handleConfirm = async (o) => {
+    if (!window.confirm(`Confirm receiving ${o.quantity} copies of "${o.book}"?`)) return;
     try {
       await receiveOrder(o.orderId);
       setError('');
@@ -39,8 +39,8 @@ export default function OrderList() {
               <td>{o.quantity}</td><td>{o.status}</td>
               <td>
                 {o.status === 'pending' && (
-                  <button className="btn btn-sm btn-primary" onClick={() => handleReceive(o)}>
-                    Receive
+                  <button className="btn btn-sm btn-primary" onClick={() => handleConfirm(o)}>
+                    Confirm
                   </button>
                 )}
               </td>

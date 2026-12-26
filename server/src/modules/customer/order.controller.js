@@ -1,25 +1,20 @@
 
 const orderService = require('./order.service');
-const validateCard = require('./card.validation');
 
 async function checkout(req, res) {
     try {
-        const { paymentMethod, cardNumber, expiry } = req.body;
+        const { paymentMethod, cardNumber, expiry, giftCardCode } = req.body || {};
 
-        if (!['cash', 'card'].includes(paymentMethod)) {
+        if (!['card', 'gift_card'].includes(paymentMethod)) {
             return res.status(400).json({
-                error: 'Payment method must be cash or card'
+                error: 'Payment method must be card or gift_card'
             });
-        }
-
-        if (paymentMethod === 'card') {
-            const cardError = validateCard(cardNumber, expiry);
-            if (cardError) return res.status(400).json({ error: cardError });
         }
 
         const result = await orderService.checkout(
             req.user.userId,
-            paymentMethod
+            paymentMethod,
+            { cardNumber, expiry, giftCardCode }
         );
 
         res.status(201).json(result);
@@ -29,6 +24,10 @@ async function checkout(req, res) {
             err.message === 'Customer not found' ||
             err.message === 'Cart is empty'
         ) {
+            return res.status(400).json({ error: err.message });
+        }
+
+        if (err.name === 'PaymentError') {
             return res.status(400).json({ error: err.message });
         }
 

@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from 'react';
+import PasswordInput from '../../components/PasswordInput';
+import { validateDetails } from '../../utils/validateDetails';
 import { getProfile, updateProfile, changePassword } from '../../services/customerService';
 
 export default function Profile() {
@@ -31,12 +33,20 @@ export default function Profile() {
       ...profile,
       [e.target.name]: e.target.value,
     });
+    setSuccess('');   // an edit makes the old result out of date
+    setError('');
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setSuccess('');
+
+    const problem = validateDetails({
+      firstName: profile.first_name, lastName: profile.last_name,
+      email: profile.email, phone: profile.phone, address: profile.address,
+    });
+    if (problem) { setError(problem); return; }
     setSaving(true);
 
     try {
@@ -70,6 +80,11 @@ export default function Profile() {
     e.preventDefault();
     setPwMessage({ type: '', text: '' });
 
+    if (!pw.next.trim()) {
+      setPwMessage({ type: 'danger', text: 'The new password cannot be only spaces' });
+      return;
+    }
+
     if (pw.next !== pw.confirm) {
       setPwMessage({ type: 'danger', text: 'The new passwords do not match' });
       return;
@@ -96,7 +111,7 @@ export default function Profile() {
       {success && <div className="alert alert-success">{success}</div>}
 
       <div className="card p-4" style={{ maxWidth: '600px' }}>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} onInvalid={() => setSuccess('')}>
           <div className="mb-3">
             <label className="form-label">Username</label>
             <input
@@ -161,6 +176,7 @@ export default function Profile() {
             <label className="form-label">Address</label>
             <textarea
               name="address"
+              maxLength={255}
               className="form-control"
               rows="3"
               value={profile.address || ''}
@@ -186,38 +202,35 @@ export default function Profile() {
           <div className={`alert alert-${pwMessage.type}`}>{pwMessage.text}</div>
         )}
 
-        <form onSubmit={handlePasswordSubmit}>
+        <form onSubmit={handlePasswordSubmit} onInvalid={() => setPwMessage({ type: '', text: '' })}>
           <div className="mb-3">
             <label className="form-label">Current password</label>
-            <input
-              type="password"
+            <PasswordInput
               className="form-control"
               value={pw.current}
-              onChange={(e) => setPw({ ...pw, current: e.target.value })}
+              onChange={(e) => { setPw({ ...pw, current: e.target.value }); setPwMessage({ type: '', text: '' }); }}
               required
             />
           </div>
 
           <div className="mb-3">
             <label className="form-label">New password</label>
-            <input
-              type="password"
+            <PasswordInput
               className="form-control"
               minLength="8"
               value={pw.next}
-              onChange={(e) => setPw({ ...pw, next: e.target.value })}
+              onChange={(e) => { setPw({ ...pw, next: e.target.value }); setPwMessage({ type: '', text: '' }); }}
               required
             />
           </div>
 
           <div className="mb-3">
             <label className="form-label">Confirm new password</label>
-            <input
-              type="password"
+            <PasswordInput
               className="form-control"
               minLength="8"
               value={pw.confirm}
-              onChange={(e) => setPw({ ...pw, confirm: e.target.value })}
+              onChange={(e) => { setPw({ ...pw, confirm: e.target.value }); setPwMessage({ type: '', text: '' }); }}
               required
             />
           </div>

@@ -43,7 +43,7 @@ export default function AuthorList() {
 
       <form onSubmit={handleSubmit} className="card card-body mb-3">
         <h5>{form.authorId ? 'Edit author' : 'Add author'}</h5>
-        <input className="form-control mb-2" name="name" placeholder="Name"
+        <input className="form-control mb-2" name="name" placeholder="Name" maxLength={150}
                value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
         <div>
           <button className="btn btn-primary me-2" type="submit">Save</button>

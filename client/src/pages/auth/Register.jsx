@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import PasswordInput from '../../components/PasswordInput';
+import { validateDetails } from '../../utils/validateDetails';
 import { Link, useNavigate } from 'react-router-dom';
 import { register } from '../../services/authService';
 import './Auth.css';
@@ -29,6 +31,10 @@ export default function Register() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+
+    const problem = validateDetails(form)
+      || (form.password.trim() ? '' : 'Password cannot be only spaces');
+    if (problem) { setError(problem); return; }
     setLoading(true);
 
     try {
@@ -117,10 +123,9 @@ export default function Register() {
 
           <div className="auth-field">
             <label htmlFor="password">Password</label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               placeholder="At least 8 characters"
               minLength="8"
               value={form.password}
@@ -147,6 +152,7 @@ export default function Register() {
             <input
               id="address"
               name="address"
+              maxLength={255}
               placeholder="Your shipping address"
               value={form.address}
               onChange={handleChange}
